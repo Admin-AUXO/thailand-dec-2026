@@ -1,0 +1,35 @@
+---
+import App from '../../layouts/App.astro';
+import { days, dash } from '../../lib/her';
+import { UI } from '../../lib/soft';
+import { stamp } from '../../lib/stamp';
+const moods = [['love', 'heart', 'Loved it'], ['great', 'laugh', 'Great'], ['good', 'smile', 'Good'], ['calm', 'meh', 'So-so'], ['magic', 'sparkles', 'Magic']];
+---
+<App site="her" title="Journal" tab="more" page="journal" data={dash}>
+  <div id="journal">
+    <section class="jcover">
+      <h2>My Thailand passport</h2>
+      <p>Finish half of a day's quests, or choose a mood and write one line, to ink its stamp.</p>
+      <div class="jp"><b><span id="j-n">0</span> of {days.length} stamps</b><div class="bar"><i id="j-bar" style="width:0"></i></div></div>
+    </section>
+    <h2 class="lk-h">Letters</h2>
+    <div id="j-letters"></div>
+    <h2 class="lk-h">Day by day</h2>
+    {days.map((d: any, n: number) => {
+      const key = d.id.replace(' ', '').toLowerCase();
+      return (
+        <section class="card jd" data-jd={key}>
+          <div class="jh">
+            <svg class="stamp" viewBox="0 0 120 120" aria-hidden="true" set:html={stamp(n, d.label)}></svg>
+            <div><h3>{d.label}</h3><p>{d.title}</p><span class="jq"></span></div>
+          </div>
+          <div class="moods" role="group" aria-label={`Mood, ${d.label}`}>
+            {moods.map((m) => <button type="button" data-mood={m[0]} aria-pressed="false"><svg viewBox="0 0 24 24" set:html={UI[m[1]]}></svg><span>{m[2]}</span></button>)}
+          </div>
+          <label class="nt-l" for={`j-${key}`}>Best moment</label>
+          <textarea class="nt" id={`j-${key}`} data-note={`nt-day-${key}`} placeholder="One line to remember"></textarea>
+        </section>
+      );
+    })}
+  </div>
+</App>

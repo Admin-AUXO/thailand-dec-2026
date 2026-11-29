@@ -3,6 +3,7 @@ import App from '../../layouts/App.astro';
 import Hub from '../../components/Hub.astro';
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/trip/`;
 const items = [
+  ['letters/', 'Letters to her', 'Sealed until the moment you choose'],
   ['spend/', 'Expenses', 'Add, split and total what you spend'],
   ['notes/', 'Notes', 'Write, pin and tick off'],
   ['bookings/', 'Bookings and addresses', 'Thai for drivers, tap to copy, open Maps, call', 'verm', '🏨'],
@@ -22,5 +23,5 @@ const items = [
 ];
 ---
 <App site="trip" title="More" tab="more" leg="verm" page="more">
-  <Hub items={items} root={root} groups={[['Track', ['spend', 'notes']], ['Get around', ['bookings', 'transport', 'ride']], ['Enjoy', ['food', 'shop', 'smoke', 'solo', 'poses']], ['Together', ['care', 'her']], ['Practical', ['money', 'health', 'pack', 'history']]]} />
+  <Hub items={items} root={root} groups={[['Track', ['spend', 'notes']], ['Get around', ['bookings', 'transport', 'ride']], ['Enjoy', ['food', 'shop', 'smoke', 'solo', 'poses']], ['Together', ['letters', 'care', 'her']], ['Practical', ['money', 'health', 'pack', 'history']]]} />
 </App>

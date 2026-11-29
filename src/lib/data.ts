@@ -42,6 +42,8 @@ marked.use({
           const cells = r.map((c, i) => {
             const html = this.parser.parseInline(c.tokens);
             if (i === 0) return `<div class="mk">${html}</div>`;
+            if (/^\s*[–-]\s*$/.test(html)) return '';
+            if (/^[£฿₹]$/.test(heads[i] || '')) return `<div class="mv">${/^\s*(?:<[^>]+>)?\s*\d/.test(html) ? html.replace(/\d/, heads[i] + '$&') : html}</div>`;
             const lab = heads[i] && !/^(what|notes?|details?)$/i.test(heads[i]) ? `<small>${esc(heads[i])}</small>` : '';
             return html.trim() ? `<div class="mv">${lab}${html}</div>` : '';
           });

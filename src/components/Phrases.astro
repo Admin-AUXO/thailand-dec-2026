@@ -1,6 +1,6 @@
 ---
 const { groups = [], site = 'trip' } = Astro.props;
-const ka = site === 'her' ? 'ka' : 'khrap / ka';
+const ka = site === 'her' ? 'ka' : 'khrap';
 const secs = [...new Set(groups.map((g: any) => g.sec))];
 ---
 <input id="q" class="search" type="search" placeholder="Search phrases: english, thai or sound" autocomplete="off" aria-label="Search phrases">

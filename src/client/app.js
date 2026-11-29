@@ -1,7 +1,7 @@
 (function () {
   var TD = window.TD;
   var P = 'td26.';
-  var NOTE = /^(nt|jr|jn|exs?)-/;
+  var NOTE = /^(nt|jr|jn|ln|exs?)-/;
 
   function ls(k, v) {
     try {
@@ -36,7 +36,7 @@
     toastT = setTimeout(function () { t.classList.remove('show'); }, 2400);
   }
   function kindOf(id) {
-    return /^exs?-/.test(id) ? 'expense' : /^(dn|pr)-/.test(id) ? 'plan' : id.indexOf('q-') === 0 ? 'quest' : id.indexOf('pk-') === 0 ? 'pack' : id.indexOf('bd-') === 0 ? 'badge' : NOTE.test(id) ? 'note' : 'other';
+    return /^exs?-/.test(id) ? 'expense' : /^(dn|pr|lr)-/.test(id) ? 'plan' : id.indexOf('q-') === 0 ? 'quest' : id.indexOf('pk-') === 0 ? 'pack' : id.indexOf('bd-') === 0 ? 'badge' : NOTE.test(id) ? 'note' : 'other';
   }
   function device() { return ls(P + 'device') || (TD.site === 'her' ? 'her phone' : 'his phone'); }
 
@@ -139,7 +139,7 @@
   };
 
   var sync = (function () {
-    var cfg = TD.sbUrl && TD.sbKey ? { u: TD.sbUrl.replace(/\/$/, ''), k: TD.sbKey } : null;
+    var cfg = TD.sbUrl && TD.sbKey && TD.secret ? { u: TD.sbUrl.replace(/\/$/, ''), k: TD.sbKey } : null;
     var pill = $('#sync');
     var timer, busy = false, again = false, last = 0;
     function show(state, label) {
@@ -147,12 +147,12 @@
       pill.className = 'pill ' + state;
       pill.lastChild.textContent = label;
     }
-    function api(path, opt) {
-      opt = opt || {};
-      opt.headers = Object.assign({ apikey: cfg.k, Authorization: 'Bearer ' + cfg.k, 'Content-Type': 'application/json' }, opt.headers || {});
-      return fetch(cfg.u + '/rest/v1/' + path, opt).then(function (r) {
+    function rpc(body) {
+      var c = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (c) c.abort(); }, 20000);
+      return fetch(cfg.u + '/rest/v1/rpc/td_sync', { method: 'POST', signal: c ? c.signal : undefined, headers: { apikey: cfg.k, 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ p_secret: TD.secret }, body)) }).then(function (r) {
+        clearTimeout(to);
         if (!r.ok) throw new Error(r.status);
-        return r.status === 204 ? null : r.json().catch(function () { return null; });
+        return r.json();
       });
     }
     function rowOf(store, id) {
@@ -162,51 +162,38 @@
     function evRow(store, e) {
       return { id: e.e, app: store.app, device: e.dv, item: e.id, kind: e.k, action: e.a, old: String(e.o), new: String(e.n), at: new Date(e.t).toISOString() };
     }
-    var CK = P + TD.app + '.c', cur = J(CK, {});
-    function since(t) { return t ? '&synced_at=gte.' + encodeURIComponent(new Date(Date.parse(t) - 10000).toISOString()) : ''; }
-    function latest(rows, t) {
-      rows.forEach(function (r) { if (r.synced_at && (!t || Date.parse(r.synced_at) > Date.parse(t))) t = r.synced_at; });
-      return t;
-    }
-    function pull(app, into) {
-      return Promise.all([
-        api('progress?app=eq.' + encodeURIComponent(app) + '&select=id,done,note,updated_at,synced_at' + (into ? since(cur.p) : '&and=(id.not.like.jn-*,id.not.like.ex*)')),
-        into && TD.page !== 'history' ? [] : api('events?app=eq.' + encodeURIComponent(app) + '&select=*' + (into ? since(cur.e) + '&order=synced_at.asc&limit=1000' : '&and=(item.not.like.jn-*,item.not.like.ex*)&order=at.desc&limit=15'))
-      ]).then(function (res) {
-        var rows = res[0] || [], evs = (res[1] || []).map(function (r) {
-          var note = NOTE.test(r.item);
-          return { e: r.id, t: Date.parse(r.at), dv: r.device, id: r.item, k: r.kind, a: r.action, o: note ? r.old : Number(r.old), n: note ? r.new : Number(r.new) };
-        });
-        if (!into) return { rows: rows, events: evs };
-        rows.forEach(function (r) {
-          var t = Date.parse(r.updated_at), v = NOTE.test(r.id) ? r.note || '' : r.done ? 1 : 0;
-          if (!into.st[r.id] || into.st[r.id].t < t) {
-            var changed = into.get(r.id) !== v;
-            into.st[r.id] = { v: v, t: t };
-            delete into.out.i[r.id];
-            if (changed) fire(r.id);
-          }
-        });
-        mergeEvents(into, evs);
-        into.save();
-        cur = { p: latest(rows, cur.p), e: latest(res[1] || [], cur.e) };
-        ls(CK, JSON.stringify(cur));
-        return null;
-      });
-    }
-    function flush() {
-      var ids = Object.keys(S.out.i);
-      var evs = S.out.e.slice();
-      var sent = {};
+    var CK = P + TD.app + '.c2', cur = J(CK, {});
+    function back(t) { return t ? new Date(Date.parse(t) - 15000).toISOString() : null; }
+    function exchange(want) {
+      var ids = Object.keys(S.out.i).slice(0, 400), evs = S.out.e.slice(0, 800), sent = {};
       ids.forEach(function (id) { sent[id] = S.st[id].t; });
-      var rows = ids.map(function (id) { return rowOf(S, id); });
-      var p = Promise.resolve();
-      if (rows.length) p = p.then(function () { return api('progress?on_conflict=app,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) }); });
-      if (evs.length) p = p.then(function () { return api('events?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(evs.map(function (e) { return evRow(S, e); })) }); });
-      return p.then(function () {
+      return rpc({
+        p_rows: ids.map(function (id) { var r = rowOf(S, id); return { id: r.id, done: r.done, note: r.note, updated_at: r.updated_at }; }),
+        p_events: evs.map(function (e) { var r = evRow(S, e); delete r.app; return r; }),
+        p_since: back(cur.p), p_esince: want === 'history' ? back(cur.e) : null, p_want: want
+      }).then(function (a) {
         ids.forEach(function (id) { if (S.st[id].t === sent[id]) delete S.out.i[id]; });
         S.out.e = S.out.e.filter(function (e) { return evs.indexOf(e) < 0; });
+        var changed = [];
+        a.rows.forEach(function (r) {
+          var t = Date.parse(r.updated_at), v = NOTE.test(r.id) ? r.note || '' : r.done ? 1 : 0;
+          if (!S.st[r.id] || S.st[r.id].t < t) {
+            if (S.get(r.id) !== v) changed.push(r.id);
+            S.st[r.id] = { v: v, t: t };
+            delete S.out.i[r.id];
+          }
+        });
+        if (a.events.length) mergeEvents(S, a.events.map(function (r) { var note = NOTE.test(r.item); return { e: r.id, t: Date.parse(r.at), dv: r.device, id: r.item, k: r.kind, a: r.action, o: note ? r.old : Number(r.old), n: note ? r.new : Number(r.new) }; }));
+        cur.p = a.now;
+        if (want === 'history') cur.e = a.now;
+        cur.ok = Date.now();
+        ls(CK, JSON.stringify(cur));
         S.save();
+        var had = ls(P + 'letters') || '[]', got = JSON.stringify(a.letters || []);
+        if (TD.site === 'her' && had !== got) { ls(P + 'letters', got); document.dispatchEvent(new CustomEvent('td-letters')); }
+        changed.forEach(fire);
+        if (Object.keys(S.out.i).length && ids.length >= 400) again = true;
+        return a;
       });
     }
     function run() {
@@ -216,10 +203,10 @@
       busy = true;
       last = Date.now();
       show('busy', 'Syncing');
-      return pull(TD.app, S).then(flush).then(function () {
+      return exchange(TD.page === 'history' ? 'history' : '').then(function () {
         show('on', 'Sync on');
         document.dispatchEvent(new CustomEvent('td-synced'));
-      }).catch(function () { show('err', 'Sync error'); }).then(function () { busy = false; if (again) { again = false; run(); } });
+      }).catch(function (e) { if (/404/.test(e && e.message)) show('', 'Sync waiting'); else show('err', 'Sync error'); }).then(function () { busy = false; if (again) { again = false; run(); } });
     }
     show('', cfg ? 'Sync on' : 'Sync off');
     if (cfg) {
@@ -236,8 +223,9 @@
       on: !!cfg,
       soon: function () { if (cfg) { clearTimeout(timer); timer = setTimeout(run, 4000); } },
       run: run,
-      others: function () { return cfg ? api('progress?app=eq.' + TD.otherApp + '&id=like.exs-*&note=neq.&select=id,note') : Promise.reject(new Error('off')); },
-      pullRaw: function (app) { return cfg ? pull(app, null) : Promise.reject(new Error('off')); }
+      others: function () { return cfg ? exchange('spend').then(function (a) { return a.shared; }) : Promise.reject(new Error('off')); },
+      state: function () { return cfg ? (Object.keys(S.out.i).length ? Object.keys(S.out.i).length + ' waiting to sync' : cur.ok ? 'Synced ' + new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(cur.ok) : 'Not synced yet') : 'Sync is off: changes stay on this phone. Export a backup now and then.'; },
+      pullRaw: function () { return cfg ? exchange('her').then(function (a) { return { rows: a.her.rows, events: a.her.events.map(function (e) { return { id: e.item, dv: e.device, t: Date.parse(e.at) }; }) }; }) : Promise.reject(new Error('off')); }
     };
   })();
 
@@ -309,6 +297,11 @@
   document.addEventListener('click', function (ev) {
     if (openOv && ev.target === openOv && openOv.id !== 'dev') ovClose(openOv);
   });
+
+  window.TDK.open = ovOpen;
+  window.TDK.close = ovClose;
+
+  /*KEEPSAKE*/
 
   (function deviceSheet() {
     var d = $('#dev');
@@ -555,7 +548,7 @@
     return { date: p.year + '-' + p.month + '-' + p.day, mins: +p.hour * 60 + +p.minute };
   }
 
-  var PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  var PIN = window.TDK.svg('pin');
   function clampNotes() {
     $$('.pg-today .tl .note, .pg-days .tl .note').forEach(function (n) {
       if (n.classList.contains('cl') || !n.offsetParent) return;
@@ -629,9 +622,13 @@
     function quickAdd() {
       return '<div class="fa"><a class="btn sm" href="' + TD.root + 'spend/#add">' + window.TDK.svg('money') + 'Expense</a><a class="btn sm" href="' + TD.root + 'notes/#add">' + window.TDK.svg('note') + 'Note</a></div>';
     }
+    function arc() {
+      var a = 395, b = 1072, k = Math.max(0, Math.min(1, (now.mins - a) / (b - a))), up = now.mins >= a && now.mins <= b, x = 10 + 100 * k, y = 34 - 28 * Math.sin(Math.PI * k);
+      return '<svg class="arc" viewBox="0 0 120 40" role="img" aria-label="' + (up ? 'Sunset about 17:52' : 'Sunrise about 06:35') + '"><path d="M10 34Q60 -22 110 34"/><path class="h" d="M2 34h116"/>' + (up ? '<circle cx="' + x + '" cy="' + (34 - 4 * 28 * k * (1 - k)) + '" r="4.5"/>' : '<circle class="m" cx="60" cy="18" r="4"/>') + '</svg>';
+    }
     function focus(d) {
       var F = pick(d), c = F.cur, n = F.next, tm = days[idx + 1], t1 = tm && timed(tm)[0];
-      var quiet = !c && n && n.m - now.mins > 45 && now.mins < 600, h = '<section class="focus" aria-label="Focus now"><div class="fh"><h2>Focus now</h2><span>' + clock() + ' Thai time</span></div>';
+      var quiet = !c && n && n.m - now.mins > 45 && now.mins < 600, h = '<section class="focus" aria-label="Focus now"><div class="fh"><h2>Focus now</h2><span>' + clock() + ' Thai time</span>' + arc() + '</div>';
       var main = c || (quiet ? null : n);
       if (main) {
         var r = main.r, late = c && n && n.m - now.mins <= 15;
@@ -661,27 +658,34 @@
       var nowRow = F ? (F.cur ? F.cur.i : -1) : d.rows.length ? 0 : -1, nextRow = F && F.next ? F.next.i : -1;
       var h = '<div class="hero l-' + d.leg + '"><div class="k">Day ' + (idx + 1) + ' of ' + days.length + ' · ' + esc(d.label) + '</div><h1>' + esc(d.title) + '</h1>';
       h += '<p>' + esc(D.sun || '') + '</p>';
-      h += '<div class="nav"><button id="pv" aria-label="Previous day" ' + (idx === 0 ? 'disabled style="opacity:.4"' : '') + '>‹</button><button id="nx" aria-label="Next day" ' + (idx === days.length - 1 ? 'disabled style="opacity:.4"' : '') + '>›</button></div></div>';
+      h += '<div class="nav"><button id="pv" aria-label="Previous day" ' + (idx === 0 ? 'disabled style="opacity:.4"' : '') + '>' + window.TDK.svg('left') + '</button><button id="nx" aria-label="Next day" ' + (idx === days.length - 1 ? 'disabled style="opacity:.4"' : '') + '>' + window.TDK.svg('right') + '</button></div></div>';
       var edge = msg && idx === (now.date < first ? 0 : days.length - 1), head = h;
       h = '';
       var quick = '<nav class="quick" aria-label="Shortcuts"><a href="' + TD.root + 'days/#' + d.id.replace(' ', '') + '">Full day</a>' + (D.quick || []).map(function (x) { return '<a href="' + TD.root + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
       if (edge) h += '<section class="focus"><div class="fh"><h2>' + (now.date < first ? 'Focus now' : 'Trip over') + '</h2><span>' + clock() + ' Thai time</span></div><div class="fw">' + esc(msg.split('. ')[0]) + '</div>' + (now.date < first ? '<div class="note" id="pkleft"></div>' : '') + quickAdd() + '</section>' + prep(now.date);
       h += '<div class="l-' + d.leg + '">' + (today || (edge) ? '' : head + quick);
+      var extra = (today || edge) && D.dash ? window.TDK.rings(D.dash) : '';
+      if (today || edge) h = window.TDK.mail() + h;
       h += today ? focus(d) : d.rows[0] ? card(d.rows[0], 'Starts') : '';
-      if (today || (edge)) h += quick + head;
+      if (today || edge) h += extra + quick + head;
       if (d.stay) {
         h += '<div class="card"><div class="k2">Tonight</div><div class="what">' + esc(d.stay.name) + '</div><div class="note">' + esc(d.stay.en || '') + '</div>';
         h += '<div class="acts">' + (d.stay.url ? '<a class="btn sm" href="' + esc(d.stay.url) + '" target="_blank" rel="noopener">Open in Maps</a>' : '') + (d.stay.th ? '<button class="btn sm fill" data-show="' + esc(d.stay.th) + '" data-e="Show this to the driver">Show to driver</button><button class="btn sm ghost" data-copy="' + esc(d.stay.th) + '">Copy Thai</button>' : '') + '</div></div>';
       }
       var rest = d.rows.some(function (r, i) { return i !== nowRow && i !== nextRow; });
-      h += '<div class="sec"><h2>' + (today ? 'Rest of the day' : 'The day') + '</h2></div><div class="card flat">';
-      if (!rest) h += '<div class="note">Nothing else planned.</div>';
+      var lone = today && !timed(d).length && d.rows.length === 1;
+      if (!lone) h += '<div class="sec"><h2>' + (today ? 'Rest of the day' : 'The day') + '</h2></div><div class="card flat">';
+      if (!rest && !lone) h += '<div class="note">Nothing else planned.</div>';
+      var past0 = '', pastN = 0;
       d.rows.forEach(function (r, i) {
-        if (i === nowRow || i === nextRow) return;
+        if (i === nowRow || i === nextRow || lone) return;
         var m = tmin(r.time), past = today && (S.get(doneId(d, r)) || (m != null && m < now.mins));
-        h += '<div class="tl' + (past ? ' past' : '') + '"><div class="tm">' + esc(r.time) + '<span class="soft"><svg viewBox="0 0 24 24">' + r.ic + '</svg></span></div><div><div class="what">' + r.what + '</div>' + (r.notes ? '<div class="note">' + r.notes + '</div>' : '') + (r.tel ? actions({ tel: r.tel }) : '') + '</div>' + (r.url ? '<a class="pin" href="' + esc(r.url) + '" target="_blank" rel="noopener" aria-label="Open in Maps">' + PIN + '</a>' : '') + '</div>';
+        var row = '<div class="tl' + (past ? ' past' : '') + '"><div class="tm">' + esc(r.time) + '<span class="soft"><svg viewBox="0 0 24 24">' + r.ic + '</svg></span></div><div><div class="what">' + r.what + '</div>' + (r.notes ? '<div class="note">' + r.notes + '</div>' : '') + (r.tel ? actions({ tel: r.tel }) : '') + '</div>' + (r.url ? '<a class="pin" href="' + esc(r.url) + '" target="_blank" rel="noopener" aria-label="Open in Maps">' + PIN + '</a>' : '') + '</div>';
+        if (past) { past0 += row; pastN++; } else h += row;
       });
+      if (rest && pastN && h.slice(-18) === '<div class="card flat">'.slice(-18)) h += '<div class="note">Nothing else planned.</div>';
       h += '</div>';
+      if (pastN) h += '<details class="fold"><summary>Earlier today <small>· ' + pastN + '</small></summary><div class="in">' + past0 + '</div></details>';
       if (d.photos && d.photos.length) h += d.photos;
       h += '<div class="sec"><h2>Help</h2></div><div class="sosr"><a href="tel:1155">1155<small>Tourist police</small></a><a href="tel:1669">1669<small>Ambulance</small></a></div></div>';
       host.innerHTML = h;
@@ -718,7 +722,8 @@
       $('button', t).onclick = function () { S.set(id, 0, 'undo'); t.classList.remove('show', 'act'); };
       toastT = setTimeout(function () { t.classList.remove('show', 'act'); }, 6000);
     }
-    document.addEventListener('td-change', function (e) { if (/^(dn|pr)-/.test(e.detail.id)) render(); });
+    document.addEventListener('td-letters', render);
+    document.addEventListener('td-change', function (e) { if (/^(dn|pr|lr|q|pk|nt-mood)-/.test(e.detail.id)) render(); });
     var sx = 0, sy = 0;
     host.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     host.addEventListener('touchend', function (e) {
@@ -812,7 +817,7 @@
     var D = pageData() || { labels: {} };
     var filt = 'all', seen = {};
     function fmtV(e, v) {
-      if (/^(jn|exs?)-/.test(e.id)) { if (!v) return 'empty'; try { var o = JSON.parse(v); return e.k === 'expense' ? '฿' + Math.round(o.b) + (o.x ? ' ' + o.x : '') : String(o.x).slice(0, 60) + (o.f ? ' (done)' : ''); } catch (x) { return ''; } }
+      if (/^(jn|ln|exs?)-/.test(e.id)) { if (!v) return 'empty'; try { var o = JSON.parse(v); return e.k === 'expense' ? '฿' + Math.round(o.b) + (o.x ? ' ' + o.x : '') : String(o.x).slice(0, 60) + (o.f ? ' (done)' : ''); } catch (x) { return ''; } }
       if (e.k === 'note') return v ? '"' + String(v).slice(0, 60) + '"' : 'empty';
       return v ? 'done' : 'not done';
     }
@@ -828,7 +833,7 @@
         var tm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' }).format(new Date(e.t));
         var undo = recent[e.e] && S.get(e.id) === e.n ? '<button class="btn sm ghost" data-undo="' + e.e + '">Undo</button>' : '';
         var act = e.a === 'unlock' ? 'Badge unlocked' : e.a === 'lock' ? 'Badge locked' : e.a === 'undo' ? 'Undone' : e.a === 'restore' ? 'Restored' : e.k === 'note' ? 'Note' : e.k === 'expense' ? (e.n ? (e.o ? 'Changed' : 'Added') : 'Deleted') : e.n ? 'Ticked' : 'Unticked';
-        h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + act + ': ' + esc(D.labels[e.id] || (/^exs?-/.test(e.id) ? 'Expense' : /^jn-/.test(e.id) ? 'Note' : /^(dn|pr)-/.test(e.id) ? e.id.replace(/^(dn|pr)-/, '').replace(/-/g, ' ') : e.id)) + '</div><div class="dv">' + esc(e.dv || '') + ' · ' + e.k + '</div><div class="diff">' + esc(fmtV(e, e.o)) + ' → ' + esc(fmtV(e, e.n)) + '</div></div><div class="acts">' + undo + '<button class="btn sm ghost" data-rest="' + e.e + '">Restore to here</button></div></div>';
+        h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + act + ': ' + esc(D.labels[e.id] || (/^exs?-/.test(e.id) ? 'Expense' : /^jn-/.test(e.id) ? 'Note' : /^l[nr]-/.test(e.id) ? 'Letter' : /^(dn|pr)-/.test(e.id) ? e.id.replace(/^(dn|pr)-/, '').replace(/-/g, ' ') : e.id)) + '</div><div class="dv">' + esc(e.dv || '') + ' · ' + e.k + '</div><div class="diff">' + esc(fmtV(e, e.o)) + ' → ' + esc(fmtV(e, e.n)) + '</div></div><div class="acts">' + undo + '<button class="btn sm ghost" data-rest="' + e.e + '">Restore to here</button></div></div>';
       });
       host.innerHTML = h;
     }
@@ -881,9 +886,12 @@
       im.value = '';
     });
     var sy = $('#syncnow');
-    if (sy) sy.addEventListener('click', function () { sync.on ? sync.run().then(render) : toast('Sync is off. See docs/supabase.md'); });
+    if (sy) sy.addEventListener('click', function () { sync.on ? sync.run().then(render) : toast('Sync is off on this build'); });
     var st = $('#syncstate');
-    if (st) st.textContent = sync.on ? 'Sync is on: changes are shared between phones.' : 'Sync is off: changes stay on this phone. Export a backup now and then.';
+    function stUi() { if (st) st.textContent = sync.state(); }
+    stUi();
+    document.addEventListener('td-synced', stUi);
+    document.addEventListener('td-change', stUi);
     document.addEventListener('td-change', render);
     render();
   }
@@ -924,7 +932,7 @@
       host.innerHTML = h;
     }
     if (!sync.on) {
-      host.innerHTML = '<div class="card flat"><b>Sync is off.</b><p class="note">Her ticks only reach this phone once the shared sync is switched on (docs/supabase.md). Until then her progress stays on her phone.</p></div>';
+      host.innerHTML = '<div class="card flat"><b>Sync is off.</b><p class="note">Her ticks only reach this phone once the shared sync is switched on. Until then her progress stays on her phone.</p></div>';
       return;
     }
     function load() { sync.pullRaw(TD.herApp).then(function (r) { ls(P + 'her.cache', JSON.stringify(r)); draw(r.rows, r.events); }).catch(function () { if (!J(P + 'her.cache', null)) host.innerHTML = '<div class="empty">Could not load her progress. Check the connection.</div>'; }); }

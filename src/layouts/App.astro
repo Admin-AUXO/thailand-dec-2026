@@ -1,8 +1,11 @@
 ---
 import css from '../styles/app.css?raw';
 import js from '../client/app.js?raw';
+import keepsake from '../client/keepsake.js?raw';
+import { createHash } from 'node:crypto';
 import tracker from '../client/tracker.js?raw';
-import { SOFT, HOME } from '../lib/soft';
+import icss from '../styles/icons.css?raw';
+import { SOFT, HOME, UI } from '../lib/soft';
 import { SITES, ICONS } from '../lib/site';
 import { autolink } from '../lib/links';
 interface Props { site: 'her' | 'trip'; title: string; tab?: string; leg?: string; sub?: string; page?: string; data?: unknown }
@@ -13,14 +16,18 @@ const body = page === 'places' ? slot : autolink(slot);
 const home = S.tabs.some((t) => t[0] === page) || page === 'more';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const root = `${base}/${site}/`;
+const up = site.toUpperCase();
+const pass = process.env[`${up}_PASSPHRASE`];
+const secret = pass ? createHash('sha256').update(`td-sync|${process.env[`${up}_SALT`]}|${pass}`).digest('hex') : '';
 const cfg = {
+  secret,
   site, app: S.app, root, page,
   sbUrl: import.meta.env.PUBLIC_SUPABASE_URL || '',
   sbKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '',
   herApp: SITES.her.app,
   otherApp: SITES[site === 'her' ? 'trip' : 'her'].app,
   home: HOME[site],
-  soft: SOFT
+  soft: { ...SOFT, left: UI.left, right: UI.right, pin: UI.pin, mail: UI.mail, open: UI.open }
 };
 ---
 <!doctype html>
@@ -39,15 +46,15 @@ const cfg = {
 <link rel="manifest" href={`${root}manifest.webmanifest`}>
 <link rel="apple-touch-icon" href={`${root}icon-180.png`}>
 <link rel="icon" type="image/png" sizes="192x192" href={`${root}icon-192.png`}>
-<style set:html={css + `:root{--site:${S.color};--ac:${S.color};--acd:${S.dark}}`}></style>
+<style set:html={icss + css + `:root{--site:${S.color};--ac:${S.color};--acd:${S.dark}}`}></style>
 </head>
-<body class={`l-${leg}`}>
+<body class={`l-${leg}`}><div class={`s-${site}`}>
 <header class="top"><div class="in">
-  {home ? null : <a class="back" href={`${root}more/`} aria-label="Back to More"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>}
+  {home ? null : <a class="back" href={`${root}more/`} aria-label="Back to More"><svg viewBox="0 0 24 24" set:html={UI.left}></svg></a>}
   <b>{home ? <span class="dot"></span> : null}{title}</b>
-  <a class="ico" href={`${root}more/#find`} aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+  <a class="ico" href={`${root}more/#find`} aria-label="Search"><svg viewBox="0 0 24 24" set:html={UI.search}></svg></a>
   <a class="pill" id="sync" href={`${root}history/`}><i></i><span>Sync off</span></a>
-  {site === 'her' ? <a class="menu" href={`${root}more/`} aria-label="More">☰</a> : null}
+  {site === 'her' ? <a class="menu" href={`${root}more/`} aria-label="More"><svg viewBox="0 0 24 24" set:html={UI.menu}></svg></a> : null}
 </div></header>
 <main class="wrap">
   <div class="banner" id="off">You are offline. Everything already opened still works, and ticks sync later.</div>
@@ -57,7 +64,7 @@ const cfg = {
 </main>
 <nav class="tabs" aria-label="Main"><div class="in">
   {S.tabs.map(([k, label, path, ic]) => (
-    <a href={`${root}${path}`} aria-current={tab === k ? 'page' : undefined}><svg viewBox="0 0 24 24" set:html={ICONS[ic]}></svg><span>{label}</span></a>
+    <a href={`${root}${path}`} aria-current={tab === k ? 'page' : undefined}><i><svg viewBox="0 0 24 24" set:html={ICONS[ic]}></svg></i><span>{label}</span></a>
   ))}
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
@@ -65,7 +72,8 @@ const cfg = {
 <div class="ov" id="show" role="dialog" aria-modal="true" hidden><div class="sheet"><div class="big"><div class="t th" id="show-t"></div><div class="pr" id="show-p"></div><div class="en" id="show-e"></div></div><div class="row"><button class="btn" id="show-c">Copy</button><button class="btn fill" id="show-x">Close</button></div></div></div>
 {data !== undefined ? <script type="application/json" id="page-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}></script> : null}
 <script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
-<script is:inline set:html={js}></script>
+{site === 'her' ? <div class="ov" id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-h" hidden><div class="sheet paper"><h2 id="letter-h">For you</h2><p id="letter-t"></p><i id="letter-d"></i><button class="btn fill" id="letter-x">Close</button></div></div> : null}
+<script is:inline set:html={js.replace('/*KEEPSAKE*/', () => keepsake)}></script>
 {page === 'spend' || page === 'notes' ? <script is:inline set:html={tracker}></script> : null}
-</body>
+</div></body>
 </html>

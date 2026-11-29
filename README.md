@@ -66,3 +66,5 @@ Ticks, notes and packing live in localStorage first. Every change is appended to
 - **Expenses** (`ex-` private, `exs-` shared) and **notes** (`jn-`) are JSON strings in the same store, so history, backup and sync cover them. The exchange rate is fixed when an expense is added. Each site loads only the other site's `exs-` rows.
 - **Colours:** ink, one accent per site (anything tappable) and teal (times, prices, done). Tokens are at the top of `app.css`.
 - **Search:** `scripts/index.mjs` runs after `astro build`, adds anchors and contents chips, and puts the index inside the encrypted More page.
+
+Icons are from Lucide (ISC licence), stored in `src/lib/icons.json` and, as CSS masks for buttons and chevrons, in `src/styles/icons.css`.

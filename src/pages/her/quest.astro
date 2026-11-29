@@ -1,6 +1,7 @@
 ---
 import App from '../../layouts/App.astro';
 import { quest } from '../../lib/her';
+import { UI } from '../../lib/soft';
 import { placeFor } from '../../lib/links';
 const Q = quest;
 const C = 2 * Math.PI * 18;
@@ -37,7 +38,7 @@ const dom = (l: string) => (l.match(/\d+/) || ['0'])[0];
             <span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
             <span class="tx"><b>{i.t}</b>{i.d ? <span>{i.d}</span> : null}</span>
             <span class="pts">+{i.p}</span>
-          </button>{placeFor(i.t + ' ' + (i.d || '')) ? <a class="pin" href={placeFor(i.t + ' ' + (i.d || ''))} target="_blank" rel="noopener" aria-label={`Map: ${i.t}`}><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a> : null}</div>
+          </button>{placeFor(i.t + ' ' + (i.d || '')) ? <a class="pin" href={placeFor(i.t + ' ' + (i.d || ''))} target="_blank" rel="noopener" aria-label={`Map: ${i.t}`}><svg viewBox="0 0 24 24" set:html={UI.pin}></svg></a> : null}</div>
         ))}
         {c.kind === 'day' ? <><label class="nt-l" for={`n-${c.id}`}>Best moment</label><textarea class="nt" id={`n-${c.id}`} data-note={`nt-${c.id}`} placeholder="One line to remember"></textarea></> : null}
       </section>
@@ -45,7 +46,7 @@ const dom = (l: string) => (l.match(/\d+/) || ['0'])[0];
     <section class="qc l-rose">
       <header><div class="t"><small>Badges</small><h3>Unlock the badges</h3><small>They unlock by themselves when you tick the right quests</small></div></header>
       <div class="bd">
-        {Q.badges.map((b: any) => <button class="bdg" data-bd={b.id} data-t={b.t} aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b>{b.t}</b><span>{b.d}</span></button>)}
+        {Q.badges.map((b: any) => <button class="bdg" data-bd={b.id} data-t={b.t} aria-pressed="false"><svg viewBox="0 0 24 24" set:html={UI.badge}></svg><b>{b.t}</b><span>{b.d}</span></button>)}
       </div>
     </section>
     <section class="qc l-rose">

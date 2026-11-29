@@ -1,0 +1,14 @@
+---
+import App from '../../layouts/App.astro';
+---
+<App site="trip" title="Letters to her" tab="more" page="letters">
+  <form class="card" id="l-form">
+    <label class="nt-l" for="l-text">Write a letter</label>
+    <textarea class="nt" id="l-text" rows="5" maxlength="3000" placeholder="It stays sealed until the moment you choose"></textarea>
+    <div class="x2"><input id="l-date" class="in" type="date" aria-label="Opens on"><input id="l-time" class="in" type="time" aria-label="Opens at, Thai time"></div>
+    <div class="xe" id="l-err" role="alert"></div>
+    <div class="x2"><button class="btn fill" id="l-save">Seal letter</button><button type="button" class="btn" id="l-cancel" hidden>Cancel</button></div>
+  </form>
+  <p class="sub">Thai time. The database holds the letter back until then, so it never reaches her phone early. Both phones need a connection.</p>
+  <div id="l-list"></div>
+</App>

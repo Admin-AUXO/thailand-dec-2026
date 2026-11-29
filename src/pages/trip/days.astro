@@ -1,9 +1,9 @@
 ---
 import App from '../../layouts/App.astro';
 import { trip, md } from '../../lib/data';
-import { kindIcon } from '../../lib/soft';
+import { kindIcon, UI } from '../../lib/soft';
 import { dayRows } from '../../lib/tripdata';
-const PIN = '<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const PIN = `<svg viewBox="0 0 24 24">${UI.pin}</svg>`;
 const names = { verm: 'Bangkok 4–6', teal: 'Kanchanaburi', green: '3199 + Erawan', blue: 'Pattaya', slate: 'Transport', plum: 'Bangkok solo' } as Record<string, string>;
 ---
 <App site="trip" title="Days" tab="days" leg="verm" page="days">

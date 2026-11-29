@@ -35,6 +35,10 @@ jobs:
           BASE_PATH: /thailand-dec-2026
           PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
           PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
+          HER_PASSPHRASE: ${{ secrets.HER_PASSPHRASE }}
+          TRIP_PASSPHRASE: ${{ secrets.TRIP_PASSPHRASE }}
+          HER_SALT: ${{ secrets.HER_SALT }}
+          TRIP_SALT: ${{ secrets.TRIP_SALT }}
       - name: Encrypt pages and write service workers
         run: node scripts/finish.mjs
         env:

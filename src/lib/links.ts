@@ -81,7 +81,7 @@ map.set('MuvMi', 'https://muvmi.co/');
 const escRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const names = [...map.keys()].sort((a, b) => b.length - a.length);
 const RX = new RegExp(`(?<![\\w@/.-])(?:${names.map(escRx).join('|')})(?![\\w@])|\\+66[\\d ]{8,13}\\d`, 'g');
-const SKIP = /^(a|button|summary|script|style|textarea|svg|h1|h2|label|figcaption|title)$/;
+const SKIP = /^(a|small|button|summary|script|style|textarea|svg|h1|h2|label|figcaption|title)$/;
 const VOID = /^(br|img|input|hr|meta|link|path|circle)$/;
 const BLOCK = /^(div|section|li|p|details)$/;
 
@@ -125,8 +125,12 @@ export function autolink(html: string): string {
       });
     })
     .join('');
-  return emphasise(out);
+  return emphasise(out)
+    .replace(/<(h2|summary)([^>]*)>\d+\.\s+/g, '<$1$2>')
+    .replace(/>\s*\d{1,2}\.\d{3,}, ?\d{2,3}\.\d{3,}\s*<\/a>/g, '>Open in Maps</a>');
 }
+
+const nb = (s: string) => s.replace(/7-Eleven/g, '7\u2011Eleven').replace(/S-Cape/g, 'S\u2011Cape').replace(/jungle-food/g, 'jungle\u2011food').replace(/([Tt])uk-tuk/g, '$1uk\u2011tuk');
 
 function emphasise(html: string): string {
   let off = 0;
@@ -138,8 +142,8 @@ function emphasise(html: string): string {
         if (m && !part.endsWith('/>')) off += m[1] ? -1 : 1;
         return part;
       }
-      if (off > 0) return part;
-      return part
+      if (off > 0) return nb(part);
+      return nb(part)
         .replace(/[£฿₹]\u00a0?\d[\d,.]*\d*(?:[\u2060]?–[\u2060]?[£฿₹]?\d[\d,.]*)?(?<![.,])/g, '<b class="n">$&</b>')
         .replace(/(?<![\d:])\d{1,2}:\d{2}(?:[\u2060]?–[\u2060]?\d{1,2}:\d{2})?(?![\d:])/g, '<b class="n">$&</b>');
     })
@@ -147,7 +151,7 @@ function emphasise(html: string): string {
 }
 
 export const linkRows = (days: any[]) =>
-  days.map((d) => ({ ...d, rows: d.rows.map((r: any) => ({ ...r, url: r.url || placeFor(r.what), ic: kindIcon(r.what), notes: r.notes ? autolink(r.notes) : '' })) }));
+  days.map((d) => ({ ...d, rows: d.rows.map((r: any) => ({ ...r, what: nb(r.what), url: r.url || placeFor(r.what), ic: kindIcon(r.what), notes: r.notes ? autolink(r.notes) : '' })) }));
 
 export const SERVICES = [
   ['Arrival card (TDAC)', 'https://tdac.immigration.go.th/', 'Free official form, within 3 days before you land'],

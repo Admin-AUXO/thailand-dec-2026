@@ -51,3 +51,13 @@ export const creditList = () => {
   return [...used].filter((k) => img(k) && images[k]?.credit).map((k) => images[k].credit);
 };
 export { herPhrases };
+
+export const dash = {
+  days: days.map((d: any) => {
+    const n = d.label.split(' ')[1];
+    return { key: d.id.replace(' ', '').toLowerCase(), items: quest.cards.filter((c: any) => c.kind === 'day' && (c.label.match(/\d+/) || [''])[0] === n).flatMap((c: any) => c.items.map((i: any) => i.id)) };
+  }),
+  all: quest.cards.flatMap((c: any) => c.items.map((i: any) => i.id)),
+  pack: quest.pack.flatMap((g: any) => g.items.map((i: any) => i.id))
+};
+days.forEach((d: any) => (labels[`nt-mood-${d.id.replace(' ', '').toLowerCase()}`] = `Mood, ${d.label}`));

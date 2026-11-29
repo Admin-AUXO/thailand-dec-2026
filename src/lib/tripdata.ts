@@ -10,11 +10,18 @@ export const stays = trip.stays.map((s: any) => {
 });
 export const stayFor = (dom: number) => dom < 16 && stays.find((s: any) => dom >= s.from && dom <= s.to);
 
+const lead = (s: string) => {
+  const m = /^\(([^()]*)\)[:;,.]?\s*/.exec(s);
+  if (!m) return s;
+  const rest = s.slice(m[0].length);
+  return m[1] + (rest ? '. ' + rest.charAt(0).toUpperCase() + rest.slice(1) : '');
+};
+
 export const dayRows = (d: any) =>
   d.rows.map((r: any) => ({
     time: plain(r.time),
     what: mdi(r.what),
-    notes: r.notes ? mdi(r.notes) : '',
+    notes: r.notes ? mdi(lead(r.notes)) : '',
     url: placeLink(r.what),
     tel: tel(r.what + ' ' + r.notes)
   }));

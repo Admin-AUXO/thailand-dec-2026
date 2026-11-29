@@ -17,7 +17,7 @@ const colors = ['#0F766E', '#0F766E', '#0F766E', '#1D4ED8', '#C2410C'];
         {g.items.map((i: any) => (
           <button class="pk" data-tick={i.id} aria-pressed="false">
             <span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-            <span class="tx"><b>{i.t}</b>{i.d ? <span>{i.d}</span> : null}</span>
+            <span class="tx"><b>{i.t}{/^\d+( each)?$/.test(i.d) ? <em class="qty">{i.d}</em> : null}</b>{i.d && !/^\d+( each)?$/.test(i.d) ? <span>{i.d}</span> : null}</span>
           </button>
         ))}
       </section>

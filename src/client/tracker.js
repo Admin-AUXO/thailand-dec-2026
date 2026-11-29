@@ -84,7 +84,7 @@
       rows.forEach(function (e) {
         if (e.d !== last) {
           last = e.d;
-          h += (h.indexOf('class="xd"') > 0 ? '</div>' : '') + '<div class="xh"><h2>' + esc(dayName(e.d)) + '</h2><b>' + baht(sum(rows.filter(function (r) { return r.d === e.d && !r.other; }))) + '</b></div><div class="card flat xd">';
+          h += (h.indexOf('card flat xd') > 0 ? '</div>' : '') + '<div class="xh"><h2>' + esc(dayName(e.d)) + '</h2><b>' + baht(sum(rows.filter(function (r) { return r.d === e.d && !r.other; }))) + '</b></div><div class="card flat xd">';
         }
         var sh = e.other || e.id.indexOf('exs-') === 0;
         h += '<div class="xr">' + ic(e.k) + '<div><div class="what">' + esc(e.x || catName(e.k)) + '</div><div class="note">' + catName(e.k) + (e.c !== '฿' ? ' · ' + esc(e.c) + esc(e.a) : '') + (sh ? ' · <i>' + (e.other ? other + ' paid, shared' : 'shared') + '</i>' : '') + '</div></div><b class="n">' + baht(e.b) + '</b>' + (e.other ? '' : '<div class="xa"><button data-ed="' + esc(e.id) + '" aria-label="Edit">' + K.svg('edit') + '</button><button data-rm="' + esc(e.id) + '" aria-label="Delete">' + K.svg('bin') + '</button></div>') + '</div>';

@@ -12,7 +12,7 @@ const names = { verm: 'Chinatown', teal: 'Kanchanaburi town', green: '3199 ride 
   <p class="sub">Prices in £, baht in brackets for cash.</p>
   {days.map((d: any) => (
     <section class={`day l-${d.leg}`} id={d.id.replace(' ', '')} data-date={d.date} data-leg={d.leg}>
-      <header><h2>{d.label}</h2><span>{d.sections.map((s: any) => s.title).join(' · ')}</span></header>
+      <header><h2>{d.label}</h2></header>
       <div class="body">
         <Blocks blocks={d.sections.map((s: any) => ({ ...s, type: 'table' }))} leg={d.leg} />
         <Photos items={d.photos} />
