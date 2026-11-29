@@ -19,7 +19,7 @@
   };
   document.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.q[data-tick],.pk[data-tick]');
-    if (b && b.getAttribute('aria-pressed') === 'true') K.petals($('.bx', b), b.classList.contains('q') ? 10 : 5);
+    if (b) setTimeout(function () { if (b.getAttribute('aria-pressed') === 'true') K.petals($('.bx', b), b.classList.contains('q') ? 10 : 5); }, 0);
   });
 
   var J = (function () { var n = $('#page-data'); return n ? parse(n.textContent) : null; })();

@@ -61,7 +61,7 @@ begin
     'shared', case when p_want = 'spend' then coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'note', g.note))
       from public.progress g where g.app = me.other and g.id like 'exs-%' and g.note <> ''), '[]'::jsonb) else '[]'::jsonb end,
     'letters', case when me.app = 'thailand-her' then coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'note', g.note))
-      from public.progress g where g.app = me.other and g.id like 'ln-%' and g.note <> '' and (g.note::jsonb ->> 'u')::timestamptz <= t), '[]'::jsonb) else '[]'::jsonb end,
+      from public.progress g where g.app = me.other and case when g.id like 'ln-%' and g.note like '{%' then (g.note::jsonb ->> 'u')::timestamptz <= t else false end), '[]'::jsonb) else '[]'::jsonb end,
     'her', case when me.app = 'thailand-trip' and p_want = 'her' then pg_catalog.jsonb_build_object(
       'rows', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'done', g.done, 'note', g.note)) from public.progress g
         where g.app = me.other and (g.id ~ '^(q|bd|pk|lr)-' or g.id ~ '^(nt-day|nt-mood|jr)-')), '[]'::jsonb),
@@ -74,5 +74,5 @@ end $$;
 revoke all on function public.td_sync(text, jsonb, jsonb, timestamptz, timestamptz, text) from public, anon, authenticated;
 grant execute on function public.td_sync(text, jsonb, jsonb, timestamptz, timestamptz, text) to anon;
 
-drop trigger if exists progress_newest on public.progress;
-create trigger progress_newest before insert or update on public.progress for each row execute function public.keep_newest();
+revoke all on public.progress, public.events from anon, authenticated;
+notify pgrst, 'reload schema';

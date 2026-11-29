@@ -17,6 +17,7 @@ RATE = 44.5
 
 PNR = re.search(r"PNR\s*=\s*['\"](?:PNR\s*)?([A-Z0-9]{5,8})['\"]", (SRC / "_build-cheatsheet" / "make.py").read_text(encoding="utf-8"))[1]
 BAD = re.compile(r"cannabis|\bweed|dispensar|fat buds|fairly good|prescription|joint\b|420|\bPNR\b|dating|brown sugar|smok|" + PNR, re.I)
+CODE = re.compile(r"\s*(?:Book(?:ing)?|Bus) code \w+\.?", re.I)
 SENT_BAD = re.compile(r"\s*[^.]*\bsmok[^.]*\.", re.I)
 
 legs_src = json.loads((TRIP / "data" / "legs.json").read_text(encoding="utf-8"))
@@ -45,7 +46,7 @@ def md_links(s):
 
 
 def clean(s):
-    return md_links(SENT_BAD.sub("", s))
+    return md_links(CODE.sub("", SENT_BAD.sub("", s)).replace(",)", "),"))
 
 
 IMGS = {}

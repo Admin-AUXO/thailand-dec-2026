@@ -925,7 +925,7 @@
         h += '<div class="sec"><h2>Latest changes</h2></div><div class="card flat">';
         last.forEach(function (e) {
           var tm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(e.t));
-          h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + esc(D.labels[e.id] || e.id) + '</div><div class="dv">' + esc(e.dv) + '</div></div></div>';
+          h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + esc(D.labels[e.id] || (/^lr-/.test(e.id) ? 'Opened a letter' : e.id)) + '</div><div class="dv">' + esc(e.dv) + '</div></div></div>';
         });
         h += '</div>';
       }

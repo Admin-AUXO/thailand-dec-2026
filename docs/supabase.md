@@ -119,6 +119,6 @@ There is no update or delete policy on `events`, so the log can only grow. There
 
 History, then Export backup, downloads or shares a JSON file. Import backup merges it back, newest change per item wins. Do this before resetting a phone.
 
-## One-call sync (next step)
+## One-call sync (installed 29 Nov 2026)
 
-`docs/sync.sql` adds `td_sync`: one request uploads and downloads together, and each site proves itself with a secret derived from its passphrase, so neither site's key can read the other's private rows. Replace the two hash placeholders, run it once, then revoke the table grants from `anon`. Until it is installed the apps show "Sync waiting" and keep every change on the phone. Letters, shared expenses and Her progress need it.
+`docs/sync.sql` adds `td_sync`, the only thing the public key can call. One request uploads and downloads together, and each site proves itself with a secret derived from its passphrase and salt, so neither site can read the other's private rows. Letters are held back by the database until their time. If a passphrase or salt changes, run the insert into `private.sites` again with the new hashes. The direct table grants and policies described above are no longer used.

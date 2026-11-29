@@ -15,7 +15,7 @@ const SITES = {
 
 const pnr = JSON.parse(readFileSync(join(root, 'data', 'trip.json'), 'utf8')).pnr.replace(/^PNR\s*/, '').trim();
 if (!/^[A-Z0-9]{5,8}$/.test(pnr)) throw new Error('no booking code to guard');
-const PRIVATE = new RegExp(/cannabis|(?<![a-z])weed|dispensar|fat buds|prescription|(?<![a-z])PNR|dating|(?<![a-z])smok/.source + '|' + pnr, 'i');
+const PRIVATE = new RegExp(/cannabis|(?<![a-z])weed|dispensar|fat buds|prescription|(?<![a-z])PNR|THSB|dating|(?<![a-z])smok/.source + '|' + pnr, 'i');
 
 function walk(d, out = []) {
   for (const n of readdirSync(d)) {
