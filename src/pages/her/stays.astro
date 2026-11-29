@@ -1,0 +1,22 @@
+---
+import App from '../../layouts/App.astro';
+import Photos from '../../components/Photos.astro';
+import { stays } from '../../lib/her';
+const legs = ['verm', 'teal', 'green', 'blue'];
+---
+<App site="her" title="Where you sleep" tab="" leg="verm" page="stays" sub="Show the Thai address to a taxi, tuk-tuk or the front desk.">
+  {stays.map((s: any, i: number) => (
+    <section class={`card l-${legs[i % 4]}`}>
+      <div class="k2">{s.nights} · {s.inout}</div>
+      <h3>{s.name}</h3>
+      {s.desc ? <p class="note" set:html={s.desc} /> : null}
+      <div class="addr"><div>{s.addr}</div>{s.th ? <div class="th">{s.th}</div> : null}</div>
+      <div class="acts">
+        {s.url ? <a class="btn sm" href={s.url} target="_blank" rel="noopener">Open in Maps</a> : null}
+        {s.th ? <button class="btn sm fill" data-show={s.th} data-e="Show this to the driver">Show to driver</button> : null}
+        {s.th ? <button class="btn sm ghost" data-copy={s.th}>Copy Thai</button> : null}
+      </div>
+    </section>
+  ))}
+  <Photos items={[{ img: 'loft-3', cap: 'Your courtyard' }, { img: 'loft-5', cap: 'The alley at dusk' }, { img: 'scape-riverside-tub', cap: 'The river house' }, { img: 'scape-bedroom', cap: 'The bedroom' }]} />
+</App>

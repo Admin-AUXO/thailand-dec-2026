@@ -1,0 +1,5 @@
+---
+const { c, strong = false, link = true } = Astro.props;
+const o = typeof c === 'string' ? { t: c } : c;
+---
+{o.u && link ? <a href={o.u} target="_blank" rel="noopener" class={o.b || strong ? 'what' : ''} set:html={o.t} /> : <span class={o.b || strong ? 'what' : ''} set:html={o.t} />}{o.s ? <div class="note" set:html={o.s} /> : null}

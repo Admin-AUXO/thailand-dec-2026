@@ -1,0 +1,8 @@
+---
+import App from '../../layouts/App.astro';
+import { pick } from '../../lib/data';
+---
+<App site="trip" title="The Kanchanaburi ride" tab="more" leg="green" page="ride">
+  <div class="md" set:html={pick('pins-and-stops.md', /^Sun times/)} />
+  <div class="md" set:html={pick('pins-and-stops.md', /^Kanchanaburi ride/, { skip: /^Cannabis/ })} />
+</App>

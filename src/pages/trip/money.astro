@@ -1,0 +1,7 @@
+---
+import App from '../../layouts/App.astro';
+import { mdFile, md } from '../../lib/data';
+---
+<App site="trip" title="Money and cash plan" tab="more" leg="blue" page="money">
+  <div class="md" set:html={md(mdFile('costs.md'))} />
+</App>

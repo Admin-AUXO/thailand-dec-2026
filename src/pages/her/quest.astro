@@ -1,0 +1,56 @@
+---
+import App from '../../layouts/App.astro';
+import { quest } from '../../lib/her';
+import { placeFor } from '../../lib/links';
+const Q = quest;
+const C = 2 * Math.PI * 18;
+const dom = (l: string) => (l.match(/\d+/) || ['0'])[0];
+---
+<App site="her" title="Thailand Quest" tab="quest" leg="rose" page="quest">
+  <div data-quest data-tiers={JSON.stringify(Q.tiers)} data-half={Q.half} data-max={Q.max}>
+    <div class="qhead">
+      <div class="score l-rose">
+        <div class="n" id="score">0</div>
+        <div class="l"><b id="level">Tourist</b><small>of {Q.max} points · <span id="badges">0</span> of {Q.badges.length} badges</small>
+          <div class="bar"><i id="bar" style="width:0"></i></div></div>
+      </div>
+      <div class="chips" style="margin-top:8px" role="group" aria-label="Filter">
+        <button class="chip l-rose" data-f="all" aria-pressed="true">All</button>
+        <button class="chip l-rose" data-f="today" aria-pressed="false">Today</button>
+        <button class="chip l-rose" data-f="food" aria-pressed="false">Food</button>
+        <button class="chip l-rose" data-f="seven" aria-pressed="false">7-Eleven</button>
+        <button class="chip l-rose" data-f="bonus" aria-pressed="false">Bonus</button>
+        <button class="chip l-rose" data-f="done" aria-pressed="false">Done</button>
+      </div>
+    </div>
+    <div class="lv" style="margin:0 0 4px;color:var(--ink)">{Q.tiers.map((t: string[]) => <div style="background:var(--soft)"><b>{t[0]}</b><br/>{t[1]}</div>)}</div>
+    <p class="sub">Tap a quest when you do it. Easy +5, medium +10, brave +20. Rose cards are bonus and secret.</p>
+    <div class="empty" id="qempty" hidden>No cards here. Try All.</div>
+    {Q.cards.map((c: any) => (
+      <section class={`qc ${c.rose ? 'l-rose' : ''}`} style={c.rose ? '' : `--leg:${c.color}`} data-kind={c.kind} data-dom={c.kind === 'day' ? dom(c.label) : ''} data-done="0">
+        <header>
+          <div class="t"><small>{c.label}</small><h3>{c.title}</h3><small>{c.sub} · <span class="cpts">0 pts</span></small></div>
+          <div class="ring"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" style={`stroke-dasharray:${C};stroke-dashoffset:${C}`}/></svg><b>0/{c.items.length}</b></div>
+        </header>
+        {c.items.map((i: any) => (
+          <div class="qr"><button class="q" data-tick={i.id} data-q={i.t} data-p={i.p} aria-pressed="false">
+            <span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="tx"><b>{i.t}</b>{i.d ? <span>{i.d}</span> : null}</span>
+            <span class="pts">+{i.p}</span>
+          </button>{placeFor(i.t + ' ' + (i.d || '')) ? <a class="pin" href={placeFor(i.t + ' ' + (i.d || ''))} target="_blank" rel="noopener" aria-label={`Map: ${i.t}`}><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></a> : null}</div>
+        ))}
+        {c.kind === 'day' ? <><label class="nt-l" for={`n-${c.id}`}>Best moment</label><textarea class="nt" id={`n-${c.id}`} data-note={`nt-${c.id}`} placeholder="One line to remember"></textarea></> : null}
+      </section>
+    ))}
+    <section class="qc l-rose">
+      <header><div class="t"><small>Badges</small><h3>Unlock the badges</h3><small>They unlock by themselves when you tick the right quests</small></div></header>
+      <div class="bd">
+        {Q.badges.map((b: any) => <button class="bdg" data-bd={b.id} data-t={b.t} aria-pressed="false"><em>🏅</em><b>{b.t}</b><span>{b.d}</span></button>)}
+      </div>
+    </section>
+    <section class="qc l-rose">
+      <header><div class="t"><small>Journal</small><h3>My trip in my words</h3><small>Fill it in on the plane home</small></div></header>
+      {Q.journal.map((j: any, n: number) => <><label class="nt-l" for={`j${n}`}>{j.t || 'Another moment'}</label><textarea class="nt" id={`j${n}`} data-note={`jr-${j.id}`}></textarea></>)}
+    </section>
+  </div>
+</App>

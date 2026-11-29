@@ -1,0 +1,11 @@
+---
+import App from '../../layouts/App.astro';
+import { trip, pick } from '../../lib/data';
+---
+<App site="trip" title="Transport and fares" tab="more" leg="slate" page="transport">
+  <section class="card l-slate"><h3>Fares to expect</h3>{trip.fares.map((f: string[]) => <div class="tl" style="grid-template-columns:1fr 1.4fr"><div class="what">{f[0]}</div><div class="note" style="margin:0">{f[1]}</div></div>)}</section>
+  <div class="md" set:html={pick('pins-and-stops.md', /Getting around with MuvMi/)} />
+  <div class="md" set:html={pick('pins-and-stops.md', /Short tuk-tuk hops/)} />
+  <div class="md" set:html={pick('itinerary-4-16-dec.md', /Distances in Kanchanaburi/)} />
+  <div class="md" set:html={pick('itinerary-4-16-dec.md', /Riding notes/)} />
+</App>

@@ -1,0 +1,10 @@
+---
+import App from '../../layouts/App.astro';
+import { sections, md } from '../../lib/data';
+const secs = sections('solo-10-16-dec.md').filter((s: any) => s.level === 2 && !/^10\. Day by day|^9\. Cannabis|^11\. Be prepared/.test(s.title));
+const top = sections('solo-10-16-dec.md')[0];
+---
+<App site="trip" title="Bangkok solo guide" tab="more" leg="plum" page="solo">
+  {secs.map((s: any, i: number) => <details class="fold l-plum" open={i === 0}><summary>{s.title}</summary><div class="in md" set:html={md(s.body)} /></details>)}
+  <p class="sub">The day-by-day for 11 to 16 Dec is on the Days page.</p>
+</App>

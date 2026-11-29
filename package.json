@@ -1,0 +1,21 @@
+{
+  "name": "thailand-dec-2026",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "python scripts/export-data.py && node scripts/seal.mjs seal",
+    "data:open": "node scripts/seal.mjs open",
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:secure": "astro build && node scripts/finish.mjs",
+    "preview": "astro preview --host"
+  },
+  "dependencies": {
+    "astro": "^5.18.2",
+    "marked": "^18.3.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "staticrypt": "^3.5.4"
+  }
+}

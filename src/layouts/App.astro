@@ -1,0 +1,64 @@
+---
+import css from '../styles/app.css?raw';
+import js from '../client/app.js?raw';
+import { SITES, ICONS } from '../lib/site';
+import { autolink } from '../lib/links';
+interface Props { site: 'her' | 'trip'; title: string; tab?: string; leg?: string; sub?: string; page?: string; data?: unknown }
+const { site, title, tab = '', leg = 'verm', sub = '', page = '', data } = Astro.props;
+const S = SITES[site];
+const slot = await Astro.slots.render('default');
+const body = page === 'places' ? slot : autolink(slot);
+const home = S.tabs.some((t) => t[0] === page) || page === 'more';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = `${base}/${site}/`;
+const cfg = {
+  site, app: S.app, root, page,
+  sbUrl: import.meta.env.PUBLIC_SUPABASE_URL || '',
+  sbKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '',
+  herApp: SITES.her.app
+};
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title} · {S.short}</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content={S.color}>
+<meta name="application-name" content={S.short}>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content={S.short}>
+<link rel="manifest" href={`${root}manifest.webmanifest`}>
+<link rel="apple-touch-icon" href={`${root}icon-180.png`}>
+<link rel="icon" type="image/png" sizes="192x192" href={`${root}icon-192.png`}>
+<style set:html={css + `:root{--site:${S.color}}`}></style>
+</head>
+<body class={`l-${leg}`}>
+<header class="top"><div class="in">
+  {home ? null : <a class="back" href={`${root}more/`} aria-label="Back to More"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>}
+  <b>{home ? <span class="dot"></span> : null}{title}</b>
+  <a class="pill" id="sync" href={`${root}history/`}><i></i><span>Sync off</span></a>
+  {site === 'her' ? <a class="menu" href={`${root}more/`} aria-label="More">☰</a> : null}
+</div></header>
+<main class="wrap">
+  <div class="banner" id="off">You are offline. Everything already opened still works, and ticks sync later.</div>
+  <div class="install" id="inst"><span id="inst-t"></span><button class="btn sm fill" id="inst-b" hidden>Install</button><button class="btn sm ghost" id="inst-x" aria-label="Dismiss">✕</button></div>
+  {sub ? <p class="sub" style="margin-top:12px">{sub}</p> : null}
+  <div class={`pg-${page}`} set:html={body} />
+</main>
+<nav class="tabs" aria-label="Main"><div class="in">
+  {S.tabs.map(([k, label, path, ic]) => (
+    <a href={`${root}${path}`} aria-current={tab === k ? 'page' : undefined}><svg viewBox="0 0 24 24" set:html={ICONS[ic]}></svg><span>{label}</span></a>
+  ))}
+</div></nav>
+<div class="toast" id="toast" role="status"></div>
+<div class="ov" id="dev" role="dialog" aria-modal="true" aria-labelledby="dev-h" hidden><div class="sheet"><div class="big"><div class="t" id="dev-h" style="font-size:1.4rem">Whose phone is this?</div><p class="en">Your changes are labelled with this in the history.</p></div><div class="row"><button class="btn fill" data-dev="her phone">Her phone</button><button class="btn" data-dev="his phone">His phone</button></div></div></div>
+<div class="ov" id="show" role="dialog" aria-modal="true" hidden><div class="sheet"><div class="big"><div class="t th" id="show-t"></div><div class="pr" id="show-p"></div><div class="en" id="show-e"></div></div><div class="row"><button class="btn" id="show-c">Copy</button><button class="btn fill" id="show-x">Close</button></div></div></div>
+{data !== undefined ? <script type="application/json" id="page-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}></script> : null}
+<script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
+<script is:inline set:html={js}></script>
+</body>
+</html>

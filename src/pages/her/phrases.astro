@@ -1,0 +1,11 @@
+---
+import App from '../../layouts/App.astro';
+import Phrases from '../../components/Phrases.astro';
+import Blocks from '../../components/Blocks.astro';
+import { her } from '../../lib/data';
+import { herPhrases } from '../../lib/her';
+---
+<App site="her" title="Thai phrases" tab="phrases" leg="blue" page="phrases">
+  <Blocks blocks={her.blocks.phrases.filter((b: any) => b.type !== 'photos')} leg="blue" />
+  <Phrases groups={herPhrases} site="her" />
+</App>

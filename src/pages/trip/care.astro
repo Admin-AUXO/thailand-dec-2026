@@ -1,0 +1,7 @@
+---
+import App from '../../layouts/App.astro';
+import { mdFile, md } from '../../lib/data';
+---
+<App site="trip" title="Looking after her" tab="more" leg="rose" page="care">
+  <div class="md" set:html={md(mdFile('care-one-pager.md'))} />
+</App>

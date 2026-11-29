@@ -1,0 +1,18 @@
+---
+import App from '../../layouts/App.astro';
+import Hub from '../../components/Hub.astro';
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/her/`;
+const items = [
+  ['stays/', 'Where you sleep', 'Addresses in English and Thai, to show a driver', 'verm', '🏡'],
+  ['places/', 'Places and map links', 'Every pin, one tap to Google Maps', 'teal', '📍'],
+  ['eat/', 'Eat and drink', 'Dishes, drinks, 7-Eleven picks, eating well', 'verm', '🍜'],
+  ['shop/', 'Shopping together', 'Markets and malls, with prices in £', 'blue', '🛍️'],
+  ['photos/', 'Photos and poses', 'Best light, spots and easy poses', 'rose', '📷'],
+  ['safety/', 'Safety and health', 'Riding, Erawan, pharmacies, emergency', 'green', '🛟'],
+  ['costs/', 'Your share of the costs', 'In £ with baht for cash', 'slate', '💷'],
+  ['history/', 'History, backup and sync', 'Undo a tick, export, import', 'plum', '🕘']
+];
+---
+<App site="her" title="More" tab="" leg="verm" page="more">
+  <Hub items={items} root={root} />
+</App>

@@ -1,0 +1,58 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Open sealed trip data
+        run: node scripts/seal.mjs open
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+      - name: Build
+        run: npm run build
+        env:
+          SITE_URL: https://admin-auxo.github.io
+          BASE_PATH: /thailand-dec-2026
+          PUBLIC_SUPABASE_URL: ${{ secrets.PUBLIC_SUPABASE_URL }}
+          PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.PUBLIC_SUPABASE_ANON_KEY }}
+      - name: Encrypt pages and write service workers
+        run: node scripts/finish.mjs
+        env:
+          BASE_PATH: /thailand-dec-2026
+          HER_PASSPHRASE: ${{ secrets.HER_PASSPHRASE }}
+          TRIP_PASSPHRASE: ${{ secrets.TRIP_PASSPHRASE }}
+          HER_SALT: ${{ secrets.HER_SALT }}
+          TRIP_SALT: ${{ secrets.TRIP_SALT }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,5 @@
+---
+import { img, images } from '../lib/data';
+const { items = [], credit = false } = Astro.props;
+---
+{items.length ? <div class="ph">{items.map((i: any) => img(i.img) ? <figure><img src={img(i.img)} alt={i.cap} width={images[i.img]?.w} height={images[i.img]?.h} loading="lazy" decoding="async" /><figcaption>{i.cap}</figcaption></figure> : null)}</div> : null}

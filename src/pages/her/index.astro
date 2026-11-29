@@ -1,0 +1,8 @@
+---
+import App from '../../layouts/App.astro';
+import { linkRows } from '../../lib/links';
+import { todayDays } from '../../lib/her';
+---
+<App site="her" title="Today" tab="today" leg="verm" page="today" data={{ days: linkRows(todayDays), quick: [['stays/', 'Stays'], ['places/', 'Places'], ['eat/', 'Eat'], ['shop/', 'Shop'], ['photos/', 'Photos'], ['safety/', 'Safety'], ['costs/', 'Costs']], sun: 'Sunrise about 06:35 · Sunset about 17:50' }}>
+  <div id="today"><div class="empty">Loading today…</div></div>
+</App>

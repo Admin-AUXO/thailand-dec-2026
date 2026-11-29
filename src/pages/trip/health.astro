@@ -1,0 +1,10 @@
+---
+import App from '../../layouts/App.astro';
+import { trip, pick } from '../../lib/data';
+---
+<App site="trip" title="Pharmacies and emergency" tab="more" leg="verm" page="health">
+  <div class="sosr"><a href="tel:1155">1155<small>Tourist police</small></a><a href="tel:1669">1669<small>Ambulance</small></a></div>
+  <section class="card l-verm"><h3>On the route</h3>{trip.pharm.map((p: string[]) => <div class="tl" style="grid-template-columns:1fr"><div><div class="what">{p[1]}</div><div class="note">{p[0]} · {p[2]}</div></div></div>)}<p class="note">Hospital near Erawan: Si Sawat · โรงพยาบาลศรีสวัสดิ์.</p></section>
+  <div class="md" set:html={pick('pins-and-stops.md', /^Pharmacies on the route/)} />
+  <div class="md" set:html={pick('solo-10-16-dec.md', /^11\. Be prepared/)} />
+</App>

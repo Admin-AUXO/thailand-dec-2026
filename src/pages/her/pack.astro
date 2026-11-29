@@ -1,0 +1,24 @@
+---
+import App from '../../layouts/App.astro';
+import { quest } from '../../lib/her';
+---
+<App site="her" title="Packing" tab="pack" leg="teal" page="pack">
+  <div data-pack>
+    <div class="qhead">
+      <div class="score l-rose"><div class="l"><b id="pkn">0 packed</b><div class="bar"><i id="pkb" style="width:0"></i></div></div></div>
+      <div class="chips" style="margin-top:8px"><button class="chip l-rose" id="only" aria-pressed="false">Show only what is left</button></div>
+    </div>
+    <p class="sub">{quest.tip.replace(/^Bags\.\s*/, '')}</p>
+    {quest.pack.map((g: any) => (
+      <section class="pcard" style={`--leg:${g.color};--legt:${g.color}`}>
+        <h3 class="pg">{g.title}</h3>
+        {g.items.map((i: any) => (
+          <button class="pk" data-tick={i.id} aria-pressed="false">
+            <span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+            <span class="tx"><b>{i.t}{i.he ? <em class="he">he carries</em> : null}</b>{i.d ? <span>{i.d}</span> : null}</span>
+          </button>
+        ))}
+      </section>
+    ))}
+  </div>
+</App>

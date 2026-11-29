@@ -1,0 +1,30 @@
+---
+const { groups = [], site = 'trip' } = Astro.props;
+const ka = site === 'her' ? 'ka' : 'khrap / ka';
+const secs = [...new Set(groups.map((g: any) => g.sec))];
+---
+<input id="q" class="search" type="search" placeholder="Search phrases: english, thai or sound" autocomplete="off" aria-label="Search phrases">
+<div class="chips" role="group" aria-label="Sections">
+  <button class="chip" data-sec-f="" aria-pressed="true">All</button>
+  {secs.map((s: string) => <button class="chip" data-sec-f={s} aria-pressed="false">{s}</button>)}
+</div>
+<p class="sub">{site === 'her' ? 'End with ka (ค่ะ). A question ends with kha (คะ), rising. Tap a phrase to show the Thai full screen.' : 'Men end with khrap (ครับ), women with ka (ค่ะ). Tap a phrase to show the Thai full screen.'}</p>
+{groups.map((g: any) => (
+  <section class="pcard" data-sec={g.sec} data-title={`${g.sec} ${g.title}`.toLowerCase()} style={`--leg:${g.color};--legt:${g.color}`}>
+    <div class="pc-t"><span>{g.emoji}</span> {g.title}{g.dating ? ' · dating' : ''}</div>
+    {g.tip ? <div class="ph-c"><span class="note">{g.tip}</span></div> : null}
+    {g.cards.map((c: any) => c.culture ? (
+      <div class="ph-c" data-s={`${c.en} ${c.tip}`.toLowerCase()}><span class="en">{c.en}</span><span class="note">{c.tip}</span></div>
+    ) : (
+      <div class={`ph-c${c.thai ? ' tap' : ''}`} data-s={`${c.en} ${c.pron || ''} ${c.thai || ''}`.toLowerCase()} data-show={c.thai || undefined} data-p={c.pron} data-e={c.en} role={c.thai ? 'button' : undefined} tabindex={c.thai ? 0 : undefined}>
+        <span class="en">{c.emoji} {c.en}</span>
+        {c.pron ? <span class="pr">{c.pron}{c.polite ? ` · ${ka}` : ''}</span> : null}
+        {c.thai ? <span class="t th">{c.thai}</span> : null}
+      </div>
+    ))}
+    {g.tiles.length ? <div class="tiles">{g.tiles.map((t: any) => (
+      <div class="tile tap" role="button" tabindex="0" data-show={t.thai || undefined} data-p={t.pron} data-e={t.en} data-s={`${t.en} ${t.pron} ${t.thai}`.toLowerCase()}><b>{t.emoji} {t.en}</b><span class="pr" style="color:var(--legt);font-weight:800">{t.pron}</span>{t.thai ? <span class="th" style="font-size:1.15rem">{t.thai}</span> : null}</div>
+    ))}</div> : null}
+  </section>
+))}
+<div class="empty" id="pempty" hidden>Nothing matches. Try another word.</div>

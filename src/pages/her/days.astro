@@ -1,0 +1,25 @@
+---
+import App from '../../layouts/App.astro';
+import Blocks from '../../components/Blocks.astro';
+import Photos from '../../components/Photos.astro';
+import { days, labels } from '../../lib/her';
+const names = { verm: 'Chinatown', teal: 'Kanchanaburi town', green: '3199 ride + Erawan', blue: 'Pattaya' } as Record<string, string>;
+---
+<App site="her" title="Days" tab="days" leg={days[0].leg} page="days">
+  <nav class="daynav" aria-label="Days">
+    {days.map((d: any) => <a href={`#${d.id.replace(' ', '')}`} class={`l-${d.leg}`}><i></i>{d.label}</a>)}
+  </nav>
+  <div class="legend">{Object.entries(names).map(([k, v]) => <span class={`l-${k}`}><i></i>{v}</span>)}</div>
+  <p class="sub">Prices in £, baht in brackets for cash.</p>
+  {days.map((d: any) => (
+    <section class={`day l-${d.leg}`} id={d.id.replace(' ', '')} data-date={d.date} data-leg={d.leg}>
+      <header><h2>{d.label}</h2><span>{d.sections.map((s: any) => s.title).join(' · ')}</span></header>
+      <div class="body">
+        <Blocks blocks={d.sections.map((s: any) => ({ ...s, type: 'table' }))} leg={d.leg} />
+        <Photos items={d.photos} />
+        <label class="nt-l" for={`n-${d.id}`}>Best moment of the day</label>
+        <textarea class="nt" id={`n-${d.id}`} data-note={`nt-day-${d.id.replace(' ', '').toLowerCase()}`} placeholder="One line to remember"></textarea>
+      </div>
+    </section>
+  ))}
+</App>

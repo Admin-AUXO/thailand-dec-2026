@@ -1,0 +1,37 @@
+---
+import App from '../../layouts/App.astro';
+import { listingFor } from '../../lib/links';
+import { mdFile } from '../../lib/data';
+import { trip, mdi } from '../../lib/data';
+const md = mdFile('itinerary-4-16-dec.md');
+const legs = ['verm', 'verm', 'teal', 'green', 'blue', 'plum'];
+---
+<App site="trip" title="Bookings" tab="more" leg="verm" page="bookings">
+  <div class="sec"><h2>Stays</h2></div>
+  {trip.stays.map((s: any, i: number) => (
+    <section class={`card l-${legs[i] || 'ink'}`}>
+      <div class="k2">{s.date} · {s.times}</div>
+      <h3>{s.name} {/Pattaya/.test(s.name) ? <span class="status todo">to book</span> : <span class="status ok">booked</span>}</h3>
+      <div class="note">{s.en}</div>
+      <div class="addr"><div class="k2">Show the driver</div><div class="th">{s.th}</div></div>
+      <div class="acts">
+        <a class="btn sm" href={s.url} target="_blank" rel="noopener">Open in Maps</a>
+        <button class="btn sm fill" data-show={s.th} data-e={s.name}>Big Thai</button>
+        <button class="btn sm ghost" data-copy={s.th}>Copy Thai</button>
+        <button class="btn sm ghost" data-copy={`${s.name}, ${s.en}`}>Copy English</button>
+        {listingFor(s.name, md) ? <a class="btn sm ghost" href={listingFor(s.name, md)} target="_blank" rel="noopener">Airbnb</a> : null}
+        {s.phone ? <a class="btn sm" href={`tel:${s.phone.split('·')[0].replace(/[^+\d]/g, '')}`}>Call {s.phone.split('·')[0].trim()}</a> : null}
+      </div>
+      {s.phone && /ref/.test(s.phone) ? <p class="note">{s.phone.split('·')[1]}</p> : null}
+    </section>
+  ))}
+  <div class="sec"><h2>Flights</h2></div>
+  <section class="card l-slate">
+    {trip.flights.map((f: string[]) => <div class="tl"><div class="tm">{f[0]}</div><div><div class="what">{f[1]}</div><div class="note">{f[2]}</div></div></div>)}
+    <div class="acts"><button class="btn sm fill" data-copy={trip.pnr.replace('PNR ', '')}>Copy PNR</button><a class="btn sm" href="https://www.thaiairways.com/" target="_blank" rel="noopener">Check in</a><span class="note" style="align-self:center">{trip.pnr}</span></div>
+  </section>
+  <div class="sec"><h2>Transport booked</h2></div>
+  <section class="card l-slate">
+    {trip.moves.map((m: string[]) => <div class="tl"><div class="tm" style="font-size:.8rem">{m[0]}</div><div><div class="what">{m[1]}</div><div class="note">{m[2]}</div>{/^\+66/.test(m[2]) ? <div class="acts"><a class="btn sm" href={`tel:${m[2].replace(/ /g, '')}`}>Call</a></div> : null}{/THSBS/.test(m[2]) ? <div class="acts"><button class="btn sm" data-copy={m[2].replace('code ', '')}>Copy code</button></div> : null}</div></div>)}
+  </section>
+</App>

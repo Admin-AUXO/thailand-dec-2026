@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Blocks from '../../components/Blocks.astro';
+import { her, RATE } from '../../lib/data';
+---
+<App site="her" title="Your share of the costs" tab="" leg="slate" page="costs">
+  <p class="fx">Rate used: £1 = ฿{RATE}. Prices are rounded.</p>
+  <Blocks blocks={her.blocks.costs.filter((b: any) => b.type !== 'photos')} leg="slate" />
+</App>

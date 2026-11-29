@@ -1,0 +1,37 @@
+---
+import App from '../../layouts/App.astro';
+import { poses, img, images } from '../../lib/data';
+const pn = Object.fromEntries(poses.poses.map((p: any) => [p.k, p]));
+const gallery = poses.poses.filter((p: any) => img('pose-' + p.k));
+const credits = gallery.map((p: any) => images['pose-' + p.k]?.credit).filter((c: string) => c && !/Web photo/.test(c));
+const li = (a: string[]) => a;
+---
+<App site="trip" title="Poses and phone settings" tab="more" leg="rose" page="poses">
+  <div class="sec"><h2>Day plan</h2></div>
+  <section class="card l-rose">{poses.dayplan.map((d: string[]) => <div class="tl" style="grid-template-columns:70px 1fr"><div class="tm">{d[0]}</div><div><div class="what">{d[1]}</div><div class="note">{d[2]}</div></div></div>)}</section>
+  <div class="sec"><h2>Pose ideas</h2></div>
+  <div class="ph">{gallery.map((p: any) => <figure><img src={img('pose-' + p.k)} alt={p.n} width={images['pose-' + p.k]?.w} height={images['pose-' + p.k]?.h} loading="lazy" decoding="async" /><figcaption><b>{p.n}</b>. {p.d}</figcaption></figure>)}</div>
+  <div class="sec"><h2>Spot by spot</h2></div>
+  {poses.cards.map((c: any) => (
+    <details class={`fold l-${c.leg}`}>
+      <summary>{c.day} · {c.n}</summary>
+      <div class="in">
+        <p class="note">{c.when}</p>
+        {c.shots.map((s: any) => <div class="pl"><em>{s.who === 'S' ? 'Solo' : 'Couple'}</em><span><b>{pn[s.pose]?.n}.</b> {s.t}</span></div>)}
+        <p><b>Where to stand:</b> {c.stand}</p>
+        <p><b>Phone:</b> {c.phone}</p>
+      </div>
+    </details>
+  ))}
+  <div class="sec"><h2>Which phone for what</h2></div>
+  <section class="card l-ink">{poses.phoneFor.map((r: string[]) => <div class="mrow"><div class="mk">{r[0]} <span class="status ok" style="--leg:#334155">{r[1]}</span></div><div class="mv">{r[2]}</div></div>)}</section>
+  <details class="fold l-blue" open><summary>Pixel 9 settings</summary><div class="in"><ul class="b">{poses.pixel.map((x: string) => <li>{x}</li>)}</ul></div></details>
+  <details class="fold l-green" open><summary>Galaxy S26 settings</summary><div class="in"><ul class="b">{poses.galaxy.map((x: string) => <li>{x}</li>)}</ul></div></details>
+  <details class="fold l-rose"><summary>Cheat card: setting by scene</summary><div class="in">{poses.cheat.map((r: string[]) => <div class="mrow"><div class="mk">{r[0]}</div><div class="mv"><small>{r[1]}</small>{r[2]}. {r[3]}</div></div>)}</div></details>
+  <details class="fold l-plum"><summary>Video and time-lapse ideas</summary><div class="in">{poses.video.map((r: string[]) => <div class="mrow"><div class="mk">{r[0]} · {r[1]}</div><div class="mv"><small>{r[2]}</small>{r[3]}</div></div>)}</div></details>
+  <details class="fold l-slate"><summary>Stars and moon</summary><div class="in"><ul class="b">{poses.stars.map((x: string) => <li>{x}</li>)}</ul>{poses.moon.map((r: string[]) => <div class="tl" style="grid-template-columns:70px 1fr"><div class="tm">{r[0]}</div><div class="note" style="margin:0">Rise {r[1]}, set {r[2]}. {r[3]}</div></div>)}</div></details>
+  <details class="fold l-teal"><summary>Shooting as two</summary><div class="in">{poses.two.map((g: any) => <><h3 style="margin-top:12px">{g.t}</h3><ul class="b">{g.items.map((x: string) => <li set:html={x} />)}</ul></>)}</div></details>
+  <details class="fold l-verm"><summary>Light, manners, gear, editing</summary><div class="in">{poses.light.map((r: string[]) => <div class="tl" style="grid-template-columns:100px 1fr"><div class="tm">{r[0]}</div><div><b>{r[1]}</b> <span class="note">{r[2]}</span></div></div>)}<h3 style="margin-top:12px">Etiquette</h3>{poses.etiq.map((r: string[]) => <p><b>{r[0]}.</b> {r[1]}</p>)}<h3>Gear</h3><ul class="b">{poses.gear.map((x: string) => <li>{x}</li>)}</ul><h3>Editing</h3><ul class="b">{poses.edit.map((x: string) => <li>{x}</li>)}</ul></div></details>
+  <details class="fold l-rose"><summary>Prompts and photo bingo</summary><div class="in"><ul class="b">{poses.prompts.map((x: string) => <li>{x}</li>)}</ul><h3>Bingo</h3><p>{poses.bingo.join(' · ')}</p></div></details>
+  <details class="fold l-ink"><summary>Photo credits</summary><div class="in"><p class="note">Web photos (16): personal reference only, photographers not recorded.</p>{credits.map((c: string) => <p class="note">{c}</p>)}</div></details>
+</App>

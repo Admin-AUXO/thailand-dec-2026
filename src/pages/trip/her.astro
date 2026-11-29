@@ -1,0 +1,8 @@
+---
+import App from '../../layouts/App.astro';
+import { herData } from '../../lib/tripdata';
+---
+<App site="trip" title="Her progress" tab="more" leg="rose" page="her" data={herData}>
+  <p class="sub">Read only. It updates when sync is on.</p>
+  <div id="herp"><div class="empty">Loading…</div></div>
+</App>

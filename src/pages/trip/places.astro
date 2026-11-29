@@ -1,0 +1,23 @@
+---
+import App from '../../layouts/App.astro';
+import { trip } from '../../lib/data';
+const legOf: Record<string, string> = { '1': 'verm', '2': 'verm', '3': 'slate', '4': 'teal', '5': 'green', '6': 'blue', '7': 'plum' };
+const groups: Record<string, any[]> = {};
+trip.pins.forEach((p: any) => (groups[p.layer] ||= []).push(p));
+const keys = Object.keys(groups).sort();
+---
+<App site="trip" title="Places" tab="places" leg="verm" page="places" sub="Every pin from the trip map, by base. One tap opens Google Maps.">
+  {keys.map((k) => (
+    <details class={`fold l-${legOf[k[0]] || 'ink'}`} open={k[0] === '1' || k[0] === '2'}>
+      <summary>{k.replace(/^\d /, '')} <small style="color:var(--mute);font-weight:500">· {groups[k].length}</small></summary>
+      <div class="in">
+        {groups[k].map((p: any) => (
+          <div class="tl" style="grid-template-columns:1fr auto">
+            <div><div class="what">{p.name}</div><div class="note">{p.day}{p.note ? ' · ' + p.note : ''}</div></div>
+            <a class="btn sm" href={p.url} target="_blank" rel="noopener">Maps</a>
+          </div>
+        ))}
+      </div>
+    </details>
+  ))}
+</App>

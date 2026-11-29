@@ -1,0 +1,13 @@
+---
+import App from '../../layouts/App.astro';
+import Blocks from '../../components/Blocks.astro';
+import { her } from '../../lib/data';
+const ew = her.blocks.eatwell;
+const cut = ew.findIndex((b: any) => /pharmac/i.test(b.title || ''));
+const health = cut >= 0 ? ew.slice(cut) : [];
+---
+<App site="her" title="Safety and health" tab="" leg="green" page="safety">
+  <div class="sosr"><a href="tel:1155">1155<small>Tourist police</small></a><a href="tel:1669">1669<small>Ambulance</small></a></div>
+  <Blocks blocks={her.blocks.safety.filter((b: any) => b.type !== 'photos')} leg="green" />
+  <Blocks blocks={health.filter((b: any) => b.type !== 'photos')} leg="teal" />
+</App>

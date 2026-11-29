@@ -1,0 +1,8 @@
+---
+import App from '../../layouts/App.astro';
+import Phrases from '../../components/Phrases.astro';
+import { tripPhrases } from '../../lib/data';
+---
+<App site="trip" title="Thai phrases" tab="phrases" leg="blue" page="phrases">
+  <Phrases groups={tripPhrases} site="trip" />
+</App>

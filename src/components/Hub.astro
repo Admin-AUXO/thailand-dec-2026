@@ -1,0 +1,11 @@
+---
+import { SERVICES } from '../lib/links';
+const { items = [], root } = Astro.props;
+---
+<nav class="hub">
+  {items.map((i: any) => (
+    <a href={`${root}${i[0]}`} class={`l-${i[3] || 'verm'}`}><em>{i[4] || ''}</em><div><b>{i[1]}</b><span>{i[2]}</span></div></a>
+  ))}
+</nav>
+<h2 class="lk-h">Useful links</h2>
+<div class="lks">{SERVICES.map((s) => <a href={s[1]} target="_blank" rel="noopener"><b>{s[0]}</b><span>{s[2]}</span></a>)}</div>

@@ -1,0 +1,24 @@
+---
+import App from '../../layouts/App.astro';
+import Hub from '../../components/Hub.astro';
+const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/trip/`;
+const items = [
+  ['bookings/', 'Bookings and addresses', 'Thai for drivers, tap to copy, open Maps, call', 'verm', '🏨'],
+  ['transport/', 'Transport and fares', 'Buses, bike, MuvMi, tuk-tuks, ARL', 'slate', '🚌'],
+  ['ride/', 'The Kanchanaburi ride', 'Fuel, 7-Elevens, sights, sunrise and sunset', 'green', '🏍️'],
+  ['money/', 'Money and cash plan', 'Costs by day, split, ATM plan', 'blue', '💰'],
+  ['food/', 'Food, drinks, 7-Eleven', 'What to eat and where', 'verm', '🍜'],
+  ['shop/', 'Shopping', 'Chinatown, Big C, gifts', 'teal', '🛍️'],
+  ['smoke/', 'Smoking spots', 'Where you can smoke and relax', 'plum', '🚬'],
+  ['health/', 'Pharmacies and emergency', '1155, 1669, pharmacies on the route', 'verm', '🚑'],
+  ['solo/', 'Bangkok solo guide', 'The Quarter, metro, cafés, nights, onsen', 'plum', '🌃'],
+  ['poses/', 'Photo poses and phone settings', 'Pixel 9 and Galaxy S26', 'rose', '📷'],
+  ['care/', 'Looking after her', 'Day by day, small surprises', 'rose', '💐'],
+  ['pack/', 'Packing', 'Tick as it goes in the bag', 'teal', '🧳'],
+  ['her/', 'Her progress', 'Her Thailand Quest score, badges, notes', 'rose', '🏅'],
+  ['history/', 'History, backup and sync', 'Undo a tick, export, import', 'slate', '🕘']
+];
+---
+<App site="trip" title="More" tab="more" leg="verm" page="more">
+  <Hub items={items} root={root} />
+</App>

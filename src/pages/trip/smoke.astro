@@ -1,0 +1,10 @@
+---
+import App from '../../layouts/App.astro';
+import { pick } from '../../lib/data';
+---
+<App site="trip" title="Smoking spots" tab="more" leg="plum" page="smoke">
+  <div class="md" set:html={pick('pins-and-stops.md', /^Cigarettes/)} />
+  <div class="md" set:html={pick('pins-and-stops.md', /^Cannabis in Kanchanaburi/)} />
+  <div class="md" set:html={pick('pins-and-stops.md', /^Cannabis: keep these/)} />
+  <div class="md" set:html={pick('solo-10-16-dec.md', /^9\. Cannabis/)} />
+</App>

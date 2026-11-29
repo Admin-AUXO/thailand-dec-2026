@@ -1,0 +1,13 @@
+---
+import App from '../../layouts/App.astro';
+import Blocks from '../../components/Blocks.astro';
+import { her } from '../../lib/data';
+const ew = her.blocks.eatwell;
+const cut = ew.findIndex((b: any) => /pharmac/i.test(b.title || ''));
+const eatWell = cut >= 0 ? ew.slice(0, cut) : ew;
+---
+<App site="her" title="Eat and drink" tab="" leg="verm" page="eat">
+  <Blocks blocks={her.blocks.eat} leg="verm" />
+  <div class="sec"><h2>Eating well on the road</h2></div>
+  <Blocks blocks={eatWell} leg="verm" />
+</App>

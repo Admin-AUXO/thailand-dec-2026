@@ -1,0 +1,21 @@
+---
+import App from '../../layouts/App.astro';
+import { her } from '../../lib/data';
+const groups: Record<string, any[]> = {};
+her.places.forEach((p: any) => (groups[p.base] ||= []).push(p));
+---
+<App site="her" title="Places" tab="" leg="teal" page="places">
+  {Object.entries(groups).map(([base, list]) => (
+    <details class={`fold l-${list[0].leg}`} open>
+      <summary>{base}</summary>
+      <div class="in">
+        {list.map((p: any) => (
+          <div class="tl" style="grid-template-columns:1fr auto">
+            <div><div class="what">{p.name}</div>{p.note ? <div class="note">{p.note}</div> : null}</div>
+            <a class="btn sm" href={p.url} target="_blank" rel="noopener">Maps</a>
+          </div>
+        ))}
+      </div>
+    </details>
+  ))}
+</App>
