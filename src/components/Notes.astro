@@ -1,0 +1,13 @@
+---
+---
+<div id="notes">
+  <form class="card" id="n-form">
+    <label class="nt-l" for="n-text">New note</label>
+    <textarea class="nt" id="n-text" rows="3" maxlength="4000" placeholder="Anything to remember"></textarea>
+    <div class="x2"><button class="btn fill" id="n-save">Add note</button><button type="button" class="btn" id="n-cancel" hidden>Cancel</button></div>
+  </form>
+  <div class="undo" id="undo" role="status" hidden></div>
+  <input id="n-q" class="search" type="search" placeholder="Search notes" aria-label="Search notes">
+  <div class="chips"><button class="chip" data-nf="open" aria-pressed="true">Open</button><button class="chip" data-nf="done" aria-pressed="false">Done</button><button class="chip" data-nf="all" aria-pressed="false">All</button></div>
+  <div id="n-list"></div>
+</div>

@@ -6,8 +6,8 @@
     "data": "python scripts/export-data.py && node scripts/seal.mjs seal",
     "data:open": "node scripts/seal.mjs open",
     "dev": "astro dev",
-    "build": "astro build",
-    "build:secure": "astro build && node scripts/finish.mjs",
+    "build": "astro build && node scripts/index.mjs",
+    "build:secure": "npm run build && node scripts/finish.mjs",
     "preview": "astro preview --host"
   },
   "dependencies": {

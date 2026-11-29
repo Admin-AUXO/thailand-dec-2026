@@ -59,3 +59,10 @@ Ticks, notes and packing live in localStorage first. Every change is appended to
 ## Links and layout
 
 `src/lib/links.ts` links place names, phone numbers and services on every page at build time (first mention per block) and keeps numbers with their units on one line. Add a name to `ALIAS` (a pin in the CSV) or `SEARCH` (a Google Maps search). Timeline rows show a pin button, long notes fold after three lines, and pages go to two columns from 900 px.
+
+## Focus, expenses and notes
+
+- **Focus now** (Today): uses Thai time and the day's rows to show the current item, time left, what is next, an early start tomorrow and dated to-dos (`prep` in each `index.astro`). Done hides an item and moves the focus on, with undo. Preview any moment with `#2026-12-06T09:00`.
+- **Expenses** (`ex-` private, `exs-` shared) and **notes** (`jn-`) are JSON strings in the same store, so history, backup and sync cover them. The exchange rate is fixed when an expense is added. Each site loads only the other site's `exs-` rows.
+- **Colours:** ink, one accent per site (anything tappable) and teal (times, prices, done). Tokens are at the top of `app.css`.
+- **Search:** `scripts/index.mjs` runs after `astro build`, adds anchors and contents chips, and puts the index inside the encrypted More page.

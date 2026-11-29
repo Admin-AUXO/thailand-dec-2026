@@ -1,6 +1,8 @@
 ---
 import css from '../styles/app.css?raw';
 import js from '../client/app.js?raw';
+import tracker from '../client/tracker.js?raw';
+import { SOFT, HOME } from '../lib/soft';
 import { SITES, ICONS } from '../lib/site';
 import { autolink } from '../lib/links';
 interface Props { site: 'her' | 'trip'; title: string; tab?: string; leg?: string; sub?: string; page?: string; data?: unknown }
@@ -15,7 +17,10 @@ const cfg = {
   site, app: S.app, root, page,
   sbUrl: import.meta.env.PUBLIC_SUPABASE_URL || '',
   sbKey: import.meta.env.PUBLIC_SUPABASE_ANON_KEY || '',
-  herApp: SITES.her.app
+  herApp: SITES.her.app,
+  otherApp: SITES[site === 'her' ? 'trip' : 'her'].app,
+  home: HOME[site],
+  soft: SOFT
 };
 ---
 <!doctype html>
@@ -34,12 +39,13 @@ const cfg = {
 <link rel="manifest" href={`${root}manifest.webmanifest`}>
 <link rel="apple-touch-icon" href={`${root}icon-180.png`}>
 <link rel="icon" type="image/png" sizes="192x192" href={`${root}icon-192.png`}>
-<style set:html={css + `:root{--site:${S.color}}`}></style>
+<style set:html={css + `:root{--site:${S.color};--ac:${S.color};--acd:${S.dark}}`}></style>
 </head>
 <body class={`l-${leg}`}>
 <header class="top"><div class="in">
   {home ? null : <a class="back" href={`${root}more/`} aria-label="Back to More"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>}
   <b>{home ? <span class="dot"></span> : null}{title}</b>
+  <a class="ico" href={`${root}more/#find`} aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
   <a class="pill" id="sync" href={`${root}history/`}><i></i><span>Sync off</span></a>
   {site === 'her' ? <a class="menu" href={`${root}more/`} aria-label="More">☰</a> : null}
 </div></header>
@@ -60,5 +66,6 @@ const cfg = {
 {data !== undefined ? <script type="application/json" id="page-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}></script> : null}
 <script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
 <script is:inline set:html={js}></script>
+{page === 'spend' || page === 'notes' ? <script is:inline set:html={tracker}></script> : null}
 </body>
 </html>

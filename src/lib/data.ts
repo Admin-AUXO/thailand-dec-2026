@@ -92,7 +92,7 @@ export function pick(name: string, test: RegExp, opts: { sub?: boolean; drop?: R
   const i = secs.findIndex((s) => test.test(s.title));
   if (i < 0) return '';
   const base = secs[i];
-  let body = base.body;
+  let body = `## ${base.title.replace(/^\d+\.\s*/, '')}\n${base.body}`;
   if (opts.sub !== false) {
     for (let j = i + 1; j < secs.length && secs[j].level > base.level; j++) {
       if (opts.skip && opts.skip.test(secs[j].title)) continue;

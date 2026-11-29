@@ -6,6 +6,7 @@ export const SITES = {
     name: 'Thailand · her guide',
     short: 'Her Thailand',
     color: '#BE185D',
+    dark: '#F9A8D4',
     bg: '#FFF1F5',
     tabs: [
       ['today', 'Today', '', 'sun'],
@@ -21,6 +22,7 @@ export const SITES = {
     name: 'Thailand trip 4–16 Dec',
     short: 'Trip',
     color: '#C2410C',
+    dark: '#FDBA74',
     bg: '#FFF7ED',
     tabs: [
       ['today', 'Today', '', 'sun'],

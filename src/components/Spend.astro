@@ -1,0 +1,26 @@
+---
+import { SOFT, HOME } from '../lib/soft';
+const { site } = Astro.props;
+const cats = [['food', 'Food'], ['move', 'Transport'], ['shop', 'Shopping'], ['do', 'Activities'], ['stay', 'Stay'], ['other', 'Other']];
+---
+<div id="spend">
+  <form class="card xf" id="x-form" novalidate>
+    <div class="xt">
+      <label for="x-amt">Amount</label>
+      <input id="x-amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="x-conv x-err">
+      <div class="seg" role="group" aria-label="Currency"><button type="button" data-cur="฿" aria-pressed="true">฿</button><button type="button" data-cur={HOME[site].sym} aria-pressed="false">{HOME[site].sym}</button></div>
+    </div>
+    <div class="xc" id="x-conv"></div>
+    <div class="xe" id="x-err" role="alert"></div>
+    <div class="cats" role="group" aria-label="Category">
+      {cats.map((c) => <button type="button" data-cat={c[0]} aria-pressed="false"><svg viewBox="0 0 24 24" set:html={SOFT[c[0]]}></svg>{c[1]}</button>)}
+    </div>
+    <input id="x-note" class="in" placeholder="What for? (optional)" maxlength="200" aria-label="What for">
+    <div class="x2"><input id="x-date" class="in" type="date" aria-label="Date"><button type="button" class="chip" id="x-shared" aria-pressed="false">Shared 50/50</button></div>
+    <div class="x2"><button class="btn fill" id="x-save">Add expense</button><button type="button" class="btn" id="x-cancel" hidden>Cancel</button></div>
+  </form>
+  <div class="undo" id="undo" role="status" hidden></div>
+  <div id="x-list"></div>
+  <div class="x2 xb"><label>Daily budget, ฿ <input id="x-budget" class="in" inputmode="numeric" placeholder="none"></label><button class="btn" id="x-csv" hidden>Export CSV</button></div>
+  <p class="sub">{site === 'her' ? '£1 = ฿44.50.' : '฿1 = ₹2.74.'} The rate is fixed when you add. Only expenses marked shared show on the other phone.</p>
+</div>

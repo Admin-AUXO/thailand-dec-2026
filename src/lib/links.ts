@@ -1,4 +1,5 @@
 import { GM, trip } from './data';
+import { kindIcon } from './soft';
 
 const q = (s: string) => GM + encodeURIComponent(s);
 
@@ -102,7 +103,7 @@ export function autolink(html: string): string {
   let skip = 0;
   let raw = 0;
   let seen = new Set<string>();
-  return html
+  const out = html
     .split(/(<[^>]*>)/)
     .map((part) => {
       if (part.startsWith('<')) {
@@ -124,10 +125,29 @@ export function autolink(html: string): string {
       });
     })
     .join('');
+  return emphasise(out);
+}
+
+function emphasise(html: string): string {
+  let off = 0;
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) => {
+      if (part.startsWith('<')) {
+        const m = /^<(\/?)(a|button|summary|script|style|textarea|svg|h1|h2|h3|label|b|strong|title)\b/i.exec(part);
+        if (m && !part.endsWith('/>')) off += m[1] ? -1 : 1;
+        return part;
+      }
+      if (off > 0) return part;
+      return part
+        .replace(/[£฿₹]\u00a0?\d[\d,.]*\d*(?:[\u2060]?–[\u2060]?[£฿₹]?\d[\d,.]*)?(?<![.,])/g, '<b class="n">$&</b>')
+        .replace(/(?<![\d:])\d{1,2}:\d{2}(?:[\u2060]?–[\u2060]?\d{1,2}:\d{2})?(?![\d:])/g, '<b class="n">$&</b>');
+    })
+    .join('');
 }
 
 export const linkRows = (days: any[]) =>
-  days.map((d) => ({ ...d, rows: d.rows.map((r: any) => ({ ...r, url: r.url || placeFor(r.what), notes: r.notes ? autolink(r.notes) : '' })) }));
+  days.map((d) => ({ ...d, rows: d.rows.map((r: any) => ({ ...r, url: r.url || placeFor(r.what), ic: kindIcon(r.what), notes: r.notes ? autolink(r.notes) : '' })) }));
 
 export const SERVICES = [
   ['Arrival card (TDAC)', 'https://tdac.immigration.go.th/', 'Free official form, within 3 days before you land'],

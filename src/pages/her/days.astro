@@ -9,7 +9,6 @@ const names = { verm: 'Chinatown', teal: 'Kanchanaburi town', green: '3199 ride 
   <nav class="daynav" aria-label="Days">
     {days.map((d: any) => <a href={`#${d.id.replace(' ', '')}`} class={`l-${d.leg}`}><i></i>{d.label}</a>)}
   </nav>
-  <div class="legend">{Object.entries(names).map(([k, v]) => <span class={`l-${k}`}><i></i>{v}</span>)}</div>
   <p class="sub">Prices in £, baht in brackets for cash.</p>
   {days.map((d: any) => (
     <section class={`day l-${d.leg}`} id={d.id.replace(' ', '')} data-date={d.date} data-leg={d.leg}>
@@ -22,4 +21,5 @@ const names = { verm: 'Chinatown', teal: 'Kanchanaburi town', green: '3199 ride 
       </div>
     </section>
   ))}
+  <div class="dnav"><button class="btn" id="dprev">Previous day</button><button class="btn" id="dnext">Next day</button></div>
 </App>

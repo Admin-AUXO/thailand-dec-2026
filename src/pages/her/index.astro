@@ -3,6 +3,6 @@ import App from '../../layouts/App.astro';
 import { linkRows } from '../../lib/links';
 import { todayDays } from '../../lib/her';
 ---
-<App site="her" title="Today" tab="today" leg="verm" page="today" data={{ days: linkRows(todayDays), quick: [['stays/', 'Stays'], ['places/', 'Places'], ['eat/', 'Eat'], ['shop/', 'Shop'], ['photos/', 'Photos'], ['safety/', 'Safety'], ['costs/', 'Costs']], sun: 'Sunrise about 06:35 · Sunset about 17:50' }}>
+<App site="her" title="Today" tab="today" leg="verm" page="today" data={{ prep: [{ id: 'pr-tdac', t: 'Fill in the Thai arrival card (TDAC)', n: 'Free official form. It opens three days before you land.', from: '2026-12-02', to: '2026-12-05', u: 'https://tdac.immigration.go.th/' }, { id: 'pr-offline', t: 'Save the Bangkok and Kanchanaburi maps offline', n: 'In Google Maps, while you are on Wi-Fi.', from: '2026-11-25', to: '2026-12-05' }, { id: 'pr-install', t: 'Add this app to your home screen and unlock it there', n: '', from: '2026-11-25', to: '2026-12-05' }], days: linkRows(todayDays), quick: [['stays/', 'Stays'], ['places/', 'Places'], ['eat/', 'Eat'], ['shop/', 'Shop'], ['photos/', 'Photos'], ['safety/', 'Safety'], ['costs/', 'Costs']], sun: 'Sunrise about 06:35 · Sunset about 17:50' }}>
   <div id="today"><div class="empty">Loading today…</div></div>
 </App>

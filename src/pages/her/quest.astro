@@ -24,12 +24,12 @@ const dom = (l: string) => (l.match(/\d+/) || ['0'])[0];
       </div>
     </div>
     <div class="lv" style="margin:0 0 4px;color:var(--ink)">{Q.tiers.map((t: string[]) => <div style="background:var(--soft)"><b>{t[0]}</b><br/>{t[1]}</div>)}</div>
-    <p class="sub">Tap a quest when you do it. Easy +5, medium +10, brave +20. Rose cards are bonus and secret.</p>
+    <p class="sub">Tap a quest when you do it. Easy +5, medium +10, brave +20.</p>
     <div class="empty" id="qempty" hidden>No cards here. Try All.</div>
     {Q.cards.map((c: any) => (
       <section class={`qc ${c.rose ? 'l-rose' : ''}`} style={c.rose ? '' : `--leg:${c.color}`} data-kind={c.kind} data-dom={c.kind === 'day' ? dom(c.label) : ''} data-done="0">
         <header>
-          <div class="t"><small>{c.label}</small><h3>{c.title}</h3><small>{c.sub} · <span class="cpts">0 pts</span></small></div>
+          <div class="t"><small>{c.label}</small><h3>{c.title}</h3><small>{c.sub}</small><small class="cpts">0 pts</small></div>
           <div class="ring"><svg viewBox="0 0 46 46"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" style={`stroke-dasharray:${C};stroke-dashoffset:${C}`}/></svg><b>0/{c.items.length}</b></div>
         </header>
         {c.items.map((i: any) => (
@@ -45,7 +45,7 @@ const dom = (l: string) => (l.match(/\d+/) || ['0'])[0];
     <section class="qc l-rose">
       <header><div class="t"><small>Badges</small><h3>Unlock the badges</h3><small>They unlock by themselves when you tick the right quests</small></div></header>
       <div class="bd">
-        {Q.badges.map((b: any) => <button class="bdg" data-bd={b.id} data-t={b.t} aria-pressed="false"><em>🏅</em><b>{b.t}</b><span>{b.d}</span></button>)}
+        {Q.badges.map((b: any) => <button class="bdg" data-bd={b.id} data-t={b.t} aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><b>{b.t}</b><span>{b.d}</span></button>)}
       </div>
     </section>
     <section class="qc l-rose">
