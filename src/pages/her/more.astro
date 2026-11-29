@@ -3,19 +3,21 @@ import App from '../../layouts/App.astro';
 import Hub from '../../components/Hub.astro';
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/her/`;
 const items = [
-  ['journal/', 'Journal', 'Stamps, moods, letters and best moments'],
-  ['spend/', 'Expenses', 'Add, split and total what you spend'],
+  ['pack/', 'Packing', 'What is in the bag, what is left'],
+  ['stays/', 'Where you sleep', 'Addresses to show a driver'],
+  ['places/', 'Places', 'Every pin, one tap to Maps'],
+  ['eat/', 'Food', 'What suits you now, Thai order card'],
+  ['shop/', 'Shopping', 'Markets and malls, in £'],
+  ['photos/', 'Photos', 'Best light, spots and poses'],
+  ['tools/', 'Tools', 'Converter, weather, big-text card'],
+  ['phrases/', 'Thai phrases', 'Say it or show it'],
+  ['spend/', 'Expenses', 'Add, split and total'],
   ['notes/', 'Notes', 'Write, pin and tick off'],
-  ['stays/', 'Where you sleep', 'Addresses in English and Thai, to show a driver', 'verm', '🏡'],
-  ['places/', 'Places and map links', 'Every pin, one tap to Google Maps', 'teal', '📍'],
-  ['eat/', 'Eat and drink', 'Dishes, drinks, 7-Eleven picks, eating well', 'verm', '🍜'],
-  ['shop/', 'Shopping together', 'Markets and malls, with prices in £', 'blue', '🛍️'],
-  ['photos/', 'Photos and poses', 'Best light, spots and easy poses', 'rose', '📷'],
-  ['safety/', 'Safety and health', 'Riding, Erawan, pharmacies, emergency', 'green', '🛟'],
-  ['costs/', 'Your share of the costs', 'In £ with baht for cash', 'slate', '💷'],
-  ['history/', 'History, backup and sync', 'Undo a tick, export, import', 'plum', '🕘']
+  ['safety/', 'Safety and health', 'Riding, pharmacies, emergency'],
+  ['costs/', 'Your costs', 'The plan, in £'],
+  ['history/', 'Backup and sync', 'Undo, export, import']
 ];
 ---
 <App site="her" title="More" tab="" leg="verm" page="more">
-  <Hub items={items} root={root} groups={[['Track', ['journal', 'spend', 'notes']], ['Where', ['stays', 'places']], ['Enjoy', ['eat', 'shop', 'photos']], ['Practical', ['safety', 'costs', 'history']]]} />
+  <Hub items={items} root={root} groups={[['Plan', ['pack', 'stays', 'places']], ['Explore', ['eat', 'shop', 'photos']], ['Handy', ['tools', 'phrases', 'spend', 'notes']], ['Good to know', ['safety', 'costs', 'history']]]} />
 </App>

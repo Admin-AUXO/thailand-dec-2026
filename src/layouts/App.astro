@@ -1,6 +1,10 @@
 ---
 import css from '../styles/app.css?raw';
 import js from '../client/app.js?raw';
+import carejs from '../client/care.js?raw';
+import { care } from '../lib/data';
+import { DIET, ALLERGY, TASTE, DISHES, ASK } from '../lib/food';
+import live from '../client/live.js?raw';
 import keepsake from '../client/keepsake.js?raw';
 import { createHash } from 'node:crypto';
 import tracker from '../client/tracker.js?raw';
@@ -19,7 +23,10 @@ const root = `${base}/${site}/`;
 const up = site.toUpperCase();
 const pass = process.env[`${up}_PASSPHRASE`];
 const secret = pass ? createHash('sha256').update(`td-sync|${process.env[`${up}_SALT`]}|${pass}`).digest('hex') : '';
+const eats = page === 'today' || page === 'eat' || page === 'food';
 const cfg = {
+  food: eats ? { diet: DIET, allergy: ALLERGY, taste: TASTE, dishes: DISHES, ask: ASK } : undefined,
+  care: site === 'trip' && page === 'today' ? care : undefined,
   secret,
   site, app: S.app, root, page,
   sbUrl: import.meta.env.PUBLIC_SUPABASE_URL || '',
@@ -27,7 +34,7 @@ const cfg = {
   herApp: SITES.her.app,
   otherApp: SITES[site === 'her' ? 'trip' : 'her'].app,
   home: HOME[site],
-  soft: { ...SOFT, left: UI.left, right: UI.right, pin: UI.pin, mail: UI.mail, open: UI.open }
+  soft: { ...SOFT, left: UI.left, right: UI.right, pin: UI.pin, mail: UI.mail, open: UI.open, home: UI.home, wx_sun: UI.wx_sun, wx_partly: UI.wx_partly, wx_cloud: UI.wx_cloud, wx_rain: UI.wx_rain, wx_storm: UI.wx_storm }
 };
 ---
 <!doctype html>
@@ -54,7 +61,6 @@ const cfg = {
   <b>{home ? <span class="dot"></span> : null}{title}</b>
   <a class="ico" href={`${root}more/#find`} aria-label="Search"><svg viewBox="0 0 24 24" set:html={UI.search}></svg></a>
   <a class="pill" id="sync" href={`${root}history/`}><i></i><span>Sync off</span></a>
-  {site === 'her' ? <a class="menu" href={`${root}more/`} aria-label="More"><svg viewBox="0 0 24 24" set:html={UI.menu}></svg></a> : null}
 </div></header>
 <main class="wrap">
   <div class="banner" id="off">You are offline. Everything already opened still works, and ticks sync later.</div>
@@ -64,16 +70,15 @@ const cfg = {
 </main>
 <nav class="tabs" aria-label="Main"><div class="in">
   {S.tabs.map(([k, label, path, ic]) => (
-    <a href={`${root}${path}`} aria-current={tab === k ? 'page' : undefined}><i><svg viewBox="0 0 24 24" set:html={ICONS[ic]}></svg></i><span>{label}</span></a>
+    <a href={`${root}${path}`} aria-current={(S.tabs.some((t) => t[0] === page) ? page : 'more') === k ? 'page' : undefined}><i><svg viewBox="0 0 24 24" set:html={ICONS[ic]}></svg></i><span>{label}</span></a>
   ))}
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
-<div class="ov" id="dev" role="dialog" aria-modal="true" aria-labelledby="dev-h" hidden><div class="sheet"><div class="big"><div class="t" id="dev-h" style="font-size:1.4rem">Whose phone is this?</div><p class="en">Your changes are labelled with this in the history.</p></div><div class="row"><button class="btn fill" data-dev="her phone">Her phone</button><button class="btn" data-dev="his phone">His phone</button></div></div></div>
 <div class="ov" id="show" role="dialog" aria-modal="true" hidden><div class="sheet"><div class="big"><div class="t th" id="show-t"></div><div class="pr" id="show-p"></div><div class="en" id="show-e"></div></div><div class="row"><button class="btn" id="show-c">Copy</button><button class="btn fill" id="show-x">Close</button></div></div></div>
 {data !== undefined ? <script type="application/json" id="page-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}></script> : null}
 <script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
 {site === 'her' ? <div class="ov" id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-h" hidden><div class="sheet paper"><h2 id="letter-h">For you</h2><p id="letter-t"></p><i id="letter-d"></i><button class="btn fill" id="letter-x">Close</button></div></div> : null}
-<script is:inline set:html={js.replace('/*KEEPSAKE*/', () => keepsake)}></script>
+<script is:inline set:html={js.replace('/*KEEPSAKE*/', () => live + keepsake + carejs)}></script>
 {page === 'spend' || page === 'notes' ? <script is:inline set:html={tracker}></script> : null}
 </div></body>
 </html>

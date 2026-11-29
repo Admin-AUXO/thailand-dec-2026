@@ -1,0 +1,19 @@
+---
+import { DIET, ALLERGY, TASTE } from '../lib/food';
+const { site } = Astro.props;
+const slots = [['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack'], ['d', 'Dinner'], ['n', 'Late']];
+---
+<div id="food">
+  {site === 'trip' ? <div class="chips"><button class="chip" data-who="me" aria-pressed="true">For me</button><button class="chip" data-who="her" aria-pressed="false">For her</button></div> : null}
+  <section class="card"><h2>Order card</h2><div id="f-card"></div><p class="warn" id="f-warn" hidden>For an allergy, show this to the person cooking, not only the waiter. Dish notes are general and recipes vary, so always ask.</p></section>
+  <details class="fold"><summary>{site === 'her' ? 'What I eat' : 'What I eat'}</summary><div class="in">
+    <p class="note">{site === 'her' ? 'He sees these, so he can order for you.' : 'Your own settings. Hers come from her app.'}</p>
+    <h3>Diet</h3><div class="pf">{DIET.map((d) => <button type="button" data-list="p" data-pref={d[0]} aria-pressed="false">{d[1]}</button>)}</div>
+    <h3>Taste</h3><div class="pf">{TASTE.map((d) => <button type="button" data-list="p" data-pref={d[0]} aria-pressed="false">{d[1]}</button>)}</div>
+    <h3>Allergies</h3><div class="pf">{ALLERGY.map((d) => <button type="button" data-list="a" data-pref={d[0]} aria-pressed="false">{d[1]}</button>)}</div>
+  </div></details>
+  <h2 class="lk-h">What to eat</h2>
+  <div class="chips">{slots.map((s) => <button class="chip" data-slot={s[0]} aria-pressed="false">{s[1]}</button>)}</div>
+  <div id="f-list"></div>
+  <details class="fold"><summary>Eat safely</summary><div class="in"><ul class="b"><li><b>Best:</b> cooked to order and steaming hot, fruit you peel, sealed drinks.</li><li><b>Careful:</b> lukewarm trays, cut fruit, raw salads such as som tam, raw seafood.</li><li><b>Ice:</b> official advice is to skip it where water is unsafe. Sealed cold drinks are the sure choice.</li><li><b>Always:</b> wash hands or use 60% alcohol gel before eating.</li><li><b>Upset stomach:</b> small sips of ORS, plain rice soup, rest. Blood, high fever, strong pain or not passing water: see a doctor.</li></ul></div></details>
+</div>

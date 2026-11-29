@@ -1,8 +1,10 @@
 ---
 import App from '../../layouts/App.astro';
+import FoodGuide from '../../components/FoodGuide.astro';
 import { pick } from '../../lib/data';
 ---
-<App site="trip" title="Food, drinks, 7-Eleven" tab="more" leg="verm" page="food">
+<App site="trip" title="Food" tab="more" leg="verm" page="food">
+  <FoodGuide site="trip" />
   <div class="md" set:html={pick('pins-and-stops.md', /^Kanchanaburi: food, drinks and 7-Eleven/)} />
   <div class="md" set:html={pick('pins-and-stops.md', /^Food on the way/)} />
 </App>

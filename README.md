@@ -68,3 +68,15 @@ Ticks, notes and packing live in localStorage first. Every change is appended to
 - **Search:** `scripts/index.mjs` runs after `astro build`, adds anchors and contents chips, and puts the index inside the encrypted More page.
 
 Icons are from Lucide (ISC licence), stored in `src/lib/icons.json` and, as CSS masks for buttons and chevrons, in `src/styles/icons.css`.
+
+## Tools, weather and the short undo list
+
+- **Tools:** converter, bill splitter, big-text card, weather and clock. Everything but the weather works offline.
+- **Weather:** `src/client/live.js` asks Open-Meteo (no key) for the base of the day and caches it for 90 minutes. Only fixed city coordinates are sent, never the phone's location.
+- **Undo:** the old history log is gone. The last 60 changes are kept, repeat edits within 10 minutes count as one, and Backup and sync shows the 10 that can still be undone.
+
+## Food and care
+
+- **Food:** `src/lib/food.ts` holds dishes with what they usually contain. Each person's diet is `jr-food`; hers is shared so his app can order for her. Dishes that clash move to "Ask first", never hidden.
+- **Check-in:** her feeling (`jr-feel`, valid three hours) and wish (`jr-wish`) appear on his Today, which syncs every minute while open.
+- **Care:** timed ideas come from `care-now.json` in the trip folder, sealed with the rest of the data and used only on his Today.

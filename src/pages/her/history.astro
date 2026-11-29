@@ -2,14 +2,11 @@
 import App from '../../layouts/App.astro';
 import { labels } from '../../lib/her';
 ---
-<App site="her" title="History and backup" tab="" leg="plum" page="history" data={{ labels }}>
-  <div class="card flat"><b>This phone is: <span id="devname"></span></b>
-    <div class="who"><button class="btn" data-setdev="her phone">Her phone</button><button class="btn" data-setdev="his phone">His phone</button></div>
-    <p class="note" id="syncstate"></p>
-    <div class="acts"><button class="btn sm" id="syncnow">Sync now</button><button class="btn sm fill" id="exp">Export backup</button><label class="btn sm ghost">Import backup<input id="imp" type="file" accept="application/json,.json" hidden></label></div>
+<App site="her" title="Backup and sync" tab="" leg="plum" page="history" data={{ labels }}>
+  <div class="card"><h2 id="syncstate">Sync</h2>
+    <p class="note">Changes save on this phone at once and sync when you are online.</p>
+    <div class="acts"><button class="btn sm fill" id="syncnow">Sync now</button><button class="btn sm" id="exp">Save a backup</button><label class="btn sm ghost">Restore a backup<input id="imp" type="file" accept="application/json,.json" hidden></label></div>
   </div>
-  <div class="chips" style="margin-top:12px">
-    <button class="chip" data-hf="all" aria-pressed="true">All</button><button class="chip" data-hf="quest" aria-pressed="false">Quests</button><button class="chip" data-hf="pack" aria-pressed="false">Packing</button><button class="chip" data-hf="badge" aria-pressed="false">Badges</button><button class="chip" data-hf="note" aria-pressed="false">Notes</button><button class="chip" data-hf="expense" aria-pressed="false">Expenses</button>
-  </div>
+  <h2 class="lk-h">Undo a recent change</h2>
   <div id="hist"></div>
 </App>

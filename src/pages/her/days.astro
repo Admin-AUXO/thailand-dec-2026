@@ -16,8 +16,6 @@ const names = { verm: 'Chinatown', teal: 'Kanchanaburi town', green: '3199 ride 
       <div class="body">
         <Blocks blocks={d.sections.map((s: any) => ({ ...s, type: 'table' }))} leg={d.leg} />
         <Photos items={d.photos} />
-        <label class="nt-l" for={`n-${d.id}`}>Best moment of the day</label>
-        <textarea class="nt" id={`n-${d.id}`} data-note={`nt-day-${d.id.replace(' ', '').toLowerCase()}`} placeholder="One line to remember"></textarea>
       </div>
     </section>
   ))}

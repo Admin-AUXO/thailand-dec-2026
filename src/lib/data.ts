@@ -12,6 +12,7 @@ export const herPhrases = json('her-phrases.json');
 export const trip = json('trip.json');
 export const tripPhrases = json('trip-phrases.json');
 export const poses = json('poses.json');
+export const care = json('care.json');
 export const images = json('images.json') as Record<string, { w: number; h: number; credit: string }>;
 
 const uri = new Map<string, string>();
@@ -55,6 +56,7 @@ marked.use({
     link(this: Renderer, token: any) {
       const t = this.parser.parseInline(token.tokens);
       const ext = /^https?:/.test(token.href);
+      if (!ext && !/^(tel:|#)/.test(token.href)) return t.replace(/^pins-and-stops\.md$/, 'Food').replace(/\.md$/, '');
       return `<a href="${esc(token.href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`;
     }
   }

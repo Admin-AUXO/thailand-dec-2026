@@ -1,0 +1,31 @@
+---
+import { HOME } from '../lib/soft';
+import { herPhrases, tripPhrases } from '../lib/data';
+const { site } = Astro.props;
+const H = HOME[site];
+const want = [/^how much/i, /not spicy/i, /the bill/i, /where is the toilet/i, /^water/i, /no thank/i, /too expensive/i, /take me/i, /stop here/i, /delicious/i, /sorry/i, /call the police/i, /allerg/i, /doctor|hospital/i];
+const all = (site === 'her' ? herPhrases : tripPhrases.filter((g: any) => !g.dating)).flatMap((g: any) => [...g.cards, ...g.tiles]).filter((c: any) => c.thai);
+const cards = want.map((w) => all.find((c: any) => w.test(c.en))).filter((c, i, a) => c && a.indexOf(c) === i);
+---
+<div id="tools">
+  <section class="card" id="t-home-card"></section>
+  <section class="card">
+    <h2>Convert</h2>
+    <div class="cv"><label>฿<input id="t-thb" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Thai baht"></label><span aria-hidden="true">=</span><label>{H.sym}<input id="t-home" inputmode="decimal" autocomplete="off" placeholder="0" aria-label={site === 'her' ? 'Pounds' : 'Rupees'}></label></div>
+    <div class="qn">{[50, 100, 300, 500, 1000, 2000].map((n) => <button type="button" data-thb={n}>฿{n}</button>)}</div>
+    <p class="note">{site === 'her' ? '£1 = ฿44.50' : '฿1 = ₹2.74'}, works offline.</p>
+  </section>
+  <section class="card">
+    <h2>Split a bill</h2>
+    <div class="sp"><input id="t-bill" class="in" inputmode="decimal" autocomplete="off" placeholder="Total in ฿" aria-label="Bill total in baht"><div class="seg"><button type="button" id="t-less" aria-label="Fewer people">−</button><b id="t-ppl">2</b><button type="button" id="t-plus" aria-label="More people">+</button></div></div>
+    <p class="sr" id="t-each" aria-live="polite"></p>
+  </section>
+  <section class="card">
+    <h2>Show a message</h2>
+    <form id="t-show" class="sp"><input id="t-text" class="in" maxlength="140" placeholder="Anything, in big letters" aria-label="Message to show"><button class="btn fill">Show</button></form>
+    <div class="qc2">{cards.map((c: any) => <button type="button" data-show={c.thai} data-p={c.pron} data-e={c.en}><b>{c.en}</b><span class="th">{c.thai}</span></button>)}</div>
+  </section>
+  <section class="card"><h2>Weather</h2><div id="t-wx"></div></section>
+  <section class="card"><h2>Time</h2><div class="ck" id="t-clock"></div></section>
+  <div class="sosr"><a href="tel:1155">1155<small>Tourist police</small></a><a href="tel:1669">1669<small>Ambulance</small></a></div>
+</div>

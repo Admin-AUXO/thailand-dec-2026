@@ -38,7 +38,7 @@
   function kindOf(id) {
     return /^exs?-/.test(id) ? 'expense' : /^(dn|pr|lr)-/.test(id) ? 'plan' : id.indexOf('q-') === 0 ? 'quest' : id.indexOf('pk-') === 0 ? 'pack' : id.indexOf('bd-') === 0 ? 'badge' : NOTE.test(id) ? 'note' : 'other';
   }
-  function device() { return ls(P + 'device') || (TD.site === 'her' ? 'her phone' : 'his phone'); }
+  function device() { return (TD.site === 'her' ? 'her phone' : 'his phone'); }
 
   function Store(app) {
     var self = this;
@@ -55,45 +55,43 @@
       var r = self.st[id];
       return r ? r.v : NOTE.test(id) ? '' : 0;
     };
+    this.trim = function () {
+      if (self.ev.length > 60) self.ev = self.ev.sort(function (a, b) { return a.t - b.t; }).slice(-60);
+    };
+    self.ev = self.ev.filter(function (e) { return !/^(dn|pr|bd|lr|nt-mood|nt-budget|jr-food|jr-feel)/.test(e.id); });
+    self.trim();
     this.set = function (id, val, action) {
       var old = self.get(id);
       if (old === val) return false;
       var now = Date.now();
       self.st[id] = { v: val, t: now };
-      var e = { e: uid(), t: now, dv: device(), id: id, k: kindOf(id), a: action || (NOTE.test(id) ? 'note' : 'tick'), o: old, n: val };
-      self.ev.push(e);
-      if (self.ev.length > 6000) self.ev.splice(0, self.ev.length - 6000);
+      if (!/^(dn|pr|bd|lr|nt-mood|nt-budget|jr-food|jr-feel)/.test(id)) {
+        var last = self.out.e.filter(function (x) { return x.id === id && now - x.t < 600000; }).pop();
+        var mine = last && self.ev.filter(function (x) { return x.e === last.e; })[0];
+        if (last && mine) {
+          last.n = mine.n = val;
+          last.t = mine.t = now;
+          if (last.o === val) {
+            self.out.e = self.out.e.filter(function (x) { return x.e !== last.e; });
+            self.ev = self.ev.filter(function (x) { return x.e !== last.e; });
+          }
+        } else {
+          var e = { e: uid(), t: now, dv: device(), id: id, k: kindOf(id), a: action || (NOTE.test(id) ? 'note' : 'tick'), o: old, n: val };
+          self.ev.push(e);
+          self.out.e.push(e);
+        }
+      }
+      self.trim();
       self.out.i[id] = 1;
-      self.out.e.push(e);
       self.save();
       fire(id);
-      sync.soon();
+      sync.soon(id);
       return true;
-    };
-    this.at = function (eventId) {
-      var m = {};
-      for (var i = 0; i < self.ev.length; i++) {
-        var e = self.ev[i];
-        m[e.id] = e.n;
-        if (e.e === eventId) break;
-      }
-      return m;
     };
     this.undo = function (eventId) {
       var e = self.ev.filter(function (x) { return x.e === eventId; })[0];
       if (!e || self.get(e.id) !== e.n) return false;
       return self.set(e.id, e.o, 'undo');
-    };
-    this.restore = function (eventId) {
-      var target = self.at(eventId);
-      var ids = {};
-      Object.keys(self.st).forEach(function (k) { ids[k] = 1; });
-      var n = 0;
-      Object.keys(ids).forEach(function (id) {
-        var want = id in target ? target[id] : NOTE.test(id) ? '' : 0;
-        if (self.get(id) !== want && self.set(id, want, 'restore')) n++;
-      });
-      return n;
     };
     this.dump = function () {
       return { app: app, device: device(), exported: new Date().toISOString(), state: self.st, events: self.ev };
@@ -105,6 +103,7 @@
         if (!self.st[id] || self.st[id].t < r.t) { self.st[id] = r; self.out.i[id] = 1; n++; }
       });
       mergeEvents(self, d.events || []);
+      self.trim();
       self.save();
       Object.keys(self.st).forEach(fire);
       sync.soon();
@@ -186,6 +185,7 @@
         if (a.events.length) mergeEvents(S, a.events.map(function (r) { var note = NOTE.test(r.item); return { e: r.id, t: Date.parse(r.at), dv: r.device, id: r.item, k: r.kind, a: r.action, o: note ? r.old : Number(r.old), n: note ? r.new : Number(r.new) }; }));
         cur.p = a.now;
         if (want === 'history') cur.e = a.now;
+        S.trim();
         cur.ok = Date.now();
         ls(CK, JSON.stringify(cur));
         S.save();
@@ -203,7 +203,11 @@
       busy = true;
       last = Date.now();
       show('busy', 'Syncing');
-      return exchange(TD.page === 'history' ? 'history' : '').then(function () {
+      return exchange(TD.page === 'history' ? 'history' : TD.site === 'trip' && /^(today|food|care)$/.test(TD.page) ? 'her' : '').then(function (a) {
+        if (a.her) {
+          ls(P + 'her.cache', JSON.stringify({ rows: a.her.rows, events: a.her.events.map(function (e) { return { id: e.item, dv: e.device, t: Date.parse(e.at) }; }) }));
+          document.dispatchEvent(new CustomEvent('td-her'));
+        }
         show('on', 'Sync on');
         document.dispatchEvent(new CustomEvent('td-synced'));
       }).catch(function (e) { if (/404/.test(e && e.message)) show('', 'Sync waiting'); else show('err', 'Sync error'); }).then(function () { busy = false; if (again) { again = false; run(); } });
@@ -211,7 +215,7 @@
     show('', cfg ? 'Sync on' : 'Sync off');
     if (cfg) {
       setTimeout(run, 600);
-      setInterval(function () { if (!document.hidden) run(); }, 300000);
+      setInterval(function () { if (!document.hidden) run(); }, TD.site === 'trip' && TD.page === 'today' ? 60000 : 300000);
       document.addEventListener('visibilitychange', function () {
         if (!document.hidden) { if (Date.now() - last > 30000) run(); }
         else if (Object.keys(S.out.i).length || S.out.e.length) run();
@@ -221,7 +225,7 @@
     }
     return {
       on: !!cfg,
-      soon: function () { if (cfg) { clearTimeout(timer); timer = setTimeout(run, 4000); } },
+      soon: function (id) { if (cfg) { clearTimeout(timer); timer = setTimeout(run, /^jr-(feel|wish)$/.test(id || '') ? 300 : 4000); } },
       run: run,
       others: function () { return cfg ? exchange('spend').then(function (a) { return a.shared; }) : Promise.reject(new Error('off')); },
       state: function () { return cfg ? (Object.keys(S.out.i).length ? Object.keys(S.out.i).length + ' waiting to sync' : cur.ok ? 'Synced ' + new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(cur.ok) : 'Not synced yet') : 'Sync is off: changes stay on this phone. Export a backup now and then.'; },
@@ -285,7 +289,7 @@
   }
   document.addEventListener('keydown', function (ev) {
     if (!openOv) return;
-    if (ev.key === 'Escape' && openOv.id !== 'dev') { ovClose(openOv); return; }
+    if (ev.key === 'Escape') { ovClose(openOv); return; }
     if (ev.key !== 'Tab') return;
     var f = $$('button,a[href],input,textarea', openOv).filter(function (x) { return !x.hidden; });
     if (!f.length) return;
@@ -295,23 +299,14 @@
     else if (f.indexOf(document.activeElement) < 0) { ev.preventDefault(); first.focus(); }
   });
   document.addEventListener('click', function (ev) {
-    if (openOv && ev.target === openOv && openOv.id !== 'dev') ovClose(openOv);
+    if (openOv && ev.target === openOv) ovClose(openOv);
   });
 
   window.TDK.open = ovOpen;
+  window.TDK.big = showBig;
   window.TDK.close = ovClose;
 
   /*KEEPSAKE*/
-
-  (function deviceSheet() {
-    var d = $('#dev');
-    if (!d || ls(P + 'device')) return;
-    $$('[data-dev]', d).forEach(function (bt) {
-      if (bt.dataset.dev === device()) bt.classList.add('fill'); else bt.classList.remove('fill');
-      bt.onclick = function () { ls(P + 'device', bt.dataset.dev); ovClose(d); };
-    });
-    setTimeout(function () { ovOpen(d); }, 700);
-  })();
 
   $$('[data-copy]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -417,11 +412,10 @@
         var lab = $('.ring b', c); if (lab) lab.textContent = d + '/' + its.length;
         var pt = $('.cpts', c); if (pt) pt.textContent = e + ' / ' + m + ' pts';
       });
-      $('#score').textContent = total;
+      window.TDK.count($('#score'), total);
       $('#bar').style.width = Math.min(100, (total / mx) * 100) + '%';
       var lvl = total <= parseInt(tiers[0][1].split(' to ')[1], 10) ? 0 : total <= parseInt(tiers[1][1].split(' to ')[1], 10) ? 1 : 2;
       $('#level').textContent = tiers[lvl][0];
-      $$('.lv div').forEach(function (d, i) { d.classList.toggle('on', i === lvl); });
       var c = ctx(total), got = 0;
       $$('.bdg').forEach(function (b) {
         var rule = RULES.filter(function (r) { return r[0].test(b.dataset.t); })[0];
@@ -464,7 +458,7 @@
         else if (filt === 'food') show = c.dataset.kind === 'food';
         else if (filt === 'seven') show = c.dataset.kind === 'seven';
         else if (filt === 'bonus') show = c.dataset.kind === 'bonus' || c.dataset.kind === 'secret' || c.dataset.kind === 'say';
-        else if (filt === 'done') show = c.dataset.done === '1';
+        else if (filt === 'left') show = c.dataset.done !== '1' && c.dataset.kind;
         c.hidden = !show;
       });
       var any = $$('.qc').some(function (c) { return !c.hidden; });
@@ -620,7 +614,8 @@
       }).join('') + soon.map(function (p) { return '<p class="note">' + esc(p.t) + ': <i>opens ' + (+p.from.slice(8)) + ' Dec</i></p>'; }).join('') + '</div>';
     }
     function quickAdd() {
-      return '<div class="fa"><a class="btn sm" href="' + TD.root + 'spend/#add">' + window.TDK.svg('money') + 'Expense</a><a class="btn sm" href="' + TD.root + 'notes/#add">' + window.TDK.svg('note') + 'Note</a></div>';
+      var st = days[idx].stay;
+      return '<div class="fa">' + (st && st.th ? '<button class="btn sm" data-show="' + esc(st.th) + '" data-e="Please take me to this address">' + window.TDK.svg('home') + 'To hotel</button>' : '') + '<a class="btn sm" href="' + TD.root + 'spend/#add">' + window.TDK.svg('money') + 'Expense</a><a class="btn sm" href="' + TD.root + 'notes/#add">' + window.TDK.svg('note') + 'Note</a></div>';
     }
     function arc() {
       var a = 395, b = 1072, k = Math.max(0, Math.min(1, (now.mins - a) / (b - a))), up = now.mins >= a && now.mins <= b, x = 10 + 100 * k, y = 34 - 28 * Math.sin(Math.PI * k);
@@ -628,10 +623,11 @@
     }
     function focus(d) {
       var F = pick(d), c = F.cur, n = F.next, tm = days[idx + 1], t1 = tm && timed(tm)[0];
-      var quiet = !c && n && n.m - now.mins > 45 && now.mins < 600, h = '<section class="focus" aria-label="Focus now"><div class="fh"><h2>Focus now</h2><span>' + clock() + ' Thai time</span>' + arc() + '</div>';
+      var quiet = !c && n && n.m - now.mins > 45 && now.mins < 600, sky = window.TDK.sky(now.mins), h = '<section class="focus sky-' + sky + '" aria-label="Focus now">' + window.TDK.lanterns(sky) + '<div class="fh"><h2>Focus now</h2><span>' + clock() + ' Thai time</span>' + arc() + '</div>';
       var main = c || (quiet ? null : n);
       if (main) {
         var r = main.r, late = c && n && n.m - now.mins <= 15;
+        h += window.TDK.ribbon(d, now.mins);
         if (c && n) { var pc = Math.max(2, Math.min(100, (now.mins - c.m) / (n.m - c.m) * 100)); h += '<div class="fp"><i style="width:' + pc + '%"></i></div>'; }
         h += '<div class="fm"><span class="soft"><svg viewBox="0 0 24 24">' + r.ic + '</svg></span><div><div class="fw">' + r.what + '</div><div class="ft">' + (c ? 'Since ' + esc(r.time) + (n ? ', ' + (late ? '<b>wrap up, ' : '') + span(n.m - now.mins) + ' left' + (late ? '</b>' : '') : '') : 'At ' + esc(r.time) + ', in ' + span(n.m - now.mins)) + '</div></div></div>';
         if (r.notes) h += '<div class="note">' + r.notes + '</div>';
@@ -641,7 +637,7 @@
       else h += '<div class="fw">A free day.</div><div class="note">' + (d.rows[0] ? d.rows[0].what : '') + '</div>';
       if (n && main !== n) h += '<div class="fn"><b class="n">' + esc(n.r.time) + '</b><div>' + n.r.what + '</div><span>in ' + span(n.m - now.mins) + '</span></div>';
       if (t1 && (!n || now.mins >= 1080)) h += '<div class="fn"><b class="n">' + esc(t1.r.time) + '</b><div><i>' + (t1.m < 360 ? 'Early start tomorrow: ' : 'Tomorrow: ') + '</i>' + t1.r.what + '</div></div>';
-      return h + quickAdd() + '</section>' + prep(now.date);
+      return h + window.TDK.weather(now.date, !now.fake) + quickAdd() + '</section>' + window.TDK.checkin(now) + window.TDK.careNow(now) + window.TDK.mealCard(d, now) + prep(now.date);
     }
     function actions(r) {
       var a = '';
@@ -662,7 +658,7 @@
       var edge = msg && idx === (now.date < first ? 0 : days.length - 1), head = h;
       h = '';
       var quick = '<nav class="quick" aria-label="Shortcuts"><a href="' + TD.root + 'days/#' + d.id.replace(' ', '') + '">Full day</a>' + (D.quick || []).map(function (x) { return '<a href="' + TD.root + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
-      if (edge) h += '<section class="focus"><div class="fh"><h2>' + (now.date < first ? 'Focus now' : 'Trip over') + '</h2><span>' + clock() + ' Thai time</span></div><div class="fw">' + esc(msg.split('. ')[0]) + '</div>' + (now.date < first ? '<div class="note" id="pkleft"></div>' : '') + quickAdd() + '</section>' + prep(now.date);
+      if (edge) h += '<section class="focus"><div class="fh"><h2>' + (now.date < first ? 'Focus now' : 'Trip over') + '</h2><span>' + clock() + ' Thai time</span></div><div class="fw">' + esc(msg.split('. ')[0]) + '</div>' + (now.date < first ? '<div class="note" id="pkleft"></div>' : '') + quickAdd() + '</section>' + window.TDK.careNow(now) + prep(now.date);
       h += '<div class="l-' + d.leg + '">' + (today || (edge) ? '' : head + quick);
       var extra = (today || edge) && D.dash ? window.TDK.rings(D.dash) : '';
       if (today || edge) h = window.TDK.mail() + h;
@@ -688,7 +684,9 @@
       if (pastN) h += '<details class="fold"><summary>Earlier today <small>· ' + pastN + '</small></summary><div class="in">' + past0 + '</div></details>';
       if (d.photos && d.photos.length) h += d.photos;
       h += '<div class="sec"><h2>Help</h2></div><div class="sosr"><a href="tel:1155">1155<small>Tourist police</small></a><a href="tel:1669">1669<small>Ambulance</small></a></div></div>';
+      var wish = $('#wish'), typed = wish && document.activeElement === wish ? wish.value : null;
       host.innerHTML = h;
+      if (typed != null && $('#wish')) { $('#wish').value = typed; $('#wish').focus(); }
       clampNotes();
       $('#pv').onclick = function () { if (idx > 0) { idx--; render(); scrollTo(0, 0); } };
       $('#nx').onclick = function () { if (idx < days.length - 1) { idx++; render(); scrollTo(0, 0); } };
@@ -722,8 +720,10 @@
       $('button', t).onclick = function () { S.set(id, 0, 'undo'); t.classList.remove('show', 'act'); };
       toastT = setTimeout(function () { t.classList.remove('show', 'act'); }, 6000);
     }
+    document.addEventListener('td-weather', function () { if (live && idx === exact || msg) render(); });
     document.addEventListener('td-letters', render);
-    document.addEventListener('td-change', function (e) { if (/^(dn|pr|lr|q|pk|nt-mood)-/.test(e.detail.id)) render(); });
+    document.addEventListener('td-her', function () { if (live && idx === exact || msg) render(); });
+    document.addEventListener('td-change', function (e) { if (/^(dn|pr|lr|q|pk|nt-mood)-|^jr-(feel|wish|food)$/.test(e.detail.id)) render(); });
     var sx = 0, sy = 0;
     host.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
     host.addEventListener('touchend', function (e) {
@@ -739,8 +739,10 @@
     var now = bkk().date, cur = -1;
     function go(i, top) {
       if (i < 0 || i >= secs.length) return;
+      var was = cur;
       cur = i;
-      secs.forEach(function (s, j) { s.hidden = j !== i; });
+      secs.forEach(function (s, j) { s.hidden = j !== i; s.classList.remove('sl', 'sr2'); });
+      if (top) secs[i].classList.add(i >= was ? 'sl' : 'sr2');
       links.forEach(function (a, j) {
         a.classList.toggle('act', i === j);
         if (i === j) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
@@ -815,48 +817,31 @@
     var host = $('#hist');
     if (!host) return;
     var D = pageData() || { labels: {} };
-    var filt = 'all', seen = {};
-    function fmtV(e, v) {
-      if (/^(jn|ln|exs?)-/.test(e.id)) { if (!v) return 'empty'; try { var o = JSON.parse(v); return e.k === 'expense' ? '฿' + Math.round(o.b) + (o.x ? ' ' + o.x : '') : String(o.x).slice(0, 60) + (o.f ? ' (done)' : ''); } catch (x) { return ''; } }
-      if (e.k === 'note') return v ? '"' + String(v).slice(0, 60) + '"' : 'empty';
-      return v ? 'done' : 'not done';
+    function say(e) {
+      var what = D.labels[e.id] || (e.id === 'jr-wish' ? 'Wish' : /^exs?-/.test(e.id) ? 'Expense' : /^jn-/.test(e.id) ? 'Note' : /^ln-/.test(e.id) ? 'Letter' : 'Change');
+      if (/^(jn|ln|exs?)-/.test(e.id)) {
+        var o = null;
+        try { o = JSON.parse(e.n || e.o); } catch (x) {}
+        return (e.n ? (e.o ? 'Edited' : 'Added') : 'Deleted') + ': ' + (o && o.b ? '฿' + Math.round(o.b) + ' ' : '') + (o && o.x ? String(o.x).slice(0, 50) : what);
+      }
+      return (e.k === 'note' ? 'Wrote' : e.n ? 'Ticked' : 'Unticked') + ': ' + what;
     }
     function render() {
-      var list = S.ev.slice().sort(function (a, b) { return b.t - a.t; }).filter(function (e) { return filt === 'all' || e.k === filt; });
-      var recent = {};
-      S.ev.slice().sort(function (a, b) { return b.t - a.t; }).slice(0, 20).forEach(function (e) { recent[e.e] = 1; });
-      if (!list.length) { host.innerHTML = '<div class="empty">Nothing yet. Ticks, notes and badges will appear here.</div>'; return; }
-      var h = '', cur = '';
-      list.forEach(function (e) {
-        var d = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(e.t));
-        if (d !== cur) { cur = d; h += '<div class="dg">' + esc(d) + '</div>'; }
-        var tm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' }).format(new Date(e.t));
-        var undo = recent[e.e] && S.get(e.id) === e.n ? '<button class="btn sm ghost" data-undo="' + e.e + '">Undo</button>' : '';
-        var act = e.a === 'unlock' ? 'Badge unlocked' : e.a === 'lock' ? 'Badge locked' : e.a === 'undo' ? 'Undone' : e.a === 'restore' ? 'Restored' : e.k === 'note' ? 'Note' : e.k === 'expense' ? (e.n ? (e.o ? 'Changed' : 'Added') : 'Deleted') : e.n ? 'Ticked' : 'Unticked';
-        h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + act + ': ' + esc(D.labels[e.id] || (/^exs?-/.test(e.id) ? 'Expense' : /^jn-/.test(e.id) ? 'Note' : /^l[nr]-/.test(e.id) ? 'Letter' : /^(dn|pr)-/.test(e.id) ? e.id.replace(/^(dn|pr)-/, '').replace(/-/g, ' ') : e.id)) + '</div><div class="dv">' + esc(e.dv || '') + ' · ' + e.k + '</div><div class="diff">' + esc(fmtV(e, e.o)) + ' → ' + esc(fmtV(e, e.n)) + '</div></div><div class="acts">' + undo + '<button class="btn sm ghost" data-rest="' + e.e + '">Restore to here</button></div></div>';
-      });
-      host.innerHTML = h;
+      var seen = {}, list = S.ev.slice().sort(function (a, b) { return b.t - a.t; }).filter(function (e) {
+        if (seen[e.id]) return false;
+        seen[e.id] = 1;
+        return S.get(e.id) === e.n;
+      }).slice(0, 10);
+      if (!list.length) { host.innerHTML = '<div class="empty">Nothing to undo.</div>'; return; }
+      host.innerHTML = '<div class="card flat ul">' + list.map(function (e) {
+        var tm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(e.t));
+        return '<div class="ue"><div><b>' + esc(say(e)) + '</b><span>' + tm + '</span></div><button class="btn sm ghost" data-undo="' + e.e + '">Undo</button></div>';
+      }).join('') + '</div>';
     }
     host.addEventListener('click', function (ev) {
-      var b = ev.target.closest('button');
-      if (!b) return;
-      if (b.dataset.undo) { toast(S.undo(b.dataset.undo) ? 'Undone' : 'Cannot undo, changed since'); render(); }
-      if (b.dataset.rest) {
-        if (b.dataset.armed) { var n = S.restore(b.dataset.rest); toast('Restored ' + n + ' items'); render(); }
-        else { b.dataset.armed = '1'; b.textContent = 'Tap again to confirm'; setTimeout(function () { b.dataset.armed = ''; b.textContent = 'Restore to here'; }, 4000); }
-      }
+      var b = ev.target.closest('[data-undo]');
+      if (b) { toast(S.undo(b.dataset.undo) ? 'Undone' : 'Changed since, so not undone'); render(); }
     });
-    $$('[data-hf]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        filt = b.dataset.hf;
-        $$('[data-hf]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        render();
-      });
-    });
-    var dv = $('#devname');
-    function dvUi() { if (dv) dv.textContent = device(); }
-    $$('[data-setdev]').forEach(function (b) { b.addEventListener('click', function () { ls(P + 'device', b.dataset.setdev); dvUi(); toast('This is ' + b.dataset.setdev); }); });
-    dvUi();
     var ex = $('#exp');
     if (ex) ex.addEventListener('click', function () {
       var name = 'thailand-' + TD.site + '-progress-' + new Date().toISOString().slice(0, 10) + '.json';
@@ -915,10 +900,10 @@
       h += '<div class="sec"><h2>Badges (' + got.length + ' of ' + D.badges.length + ')</h2></div><div class="card flat">' + (got.length ? got.map(function (b) { return '<span class="chip" style="margin:3px">' + esc(b.t) + '</span>'; }).join('') : '<span class="note">None yet.</span>') + '</div>';
       h += '<div class="sec"><h2>By card</h2></div>';
       D.cards.forEach(function (c) { h += '<div class="card l-verm" style="--leg:' + esc(c.color) + '"><b>' + esc(c.label + ' ' + c.title) + '</b><div class="note">' + c.n + ' of ' + c.items.length + ' · ' + c.e + ' pts</div></div>'; });
-      var notes = Object.keys(st).filter(function (k) { return NOTE.test(k) && st[k]; });
+      var notes = Object.keys(st).filter(function (k) { return NOTE.test(k) && st[k] && !/^jr-(food|feel)$/.test(k); });
       if (notes.length) {
         h += '<div class="sec"><h2>Her notes</h2></div>';
-        notes.forEach(function (k) { h += '<div class="card flat"><div class="k2">' + esc(D.labels[k] || k) + '</div>' + esc(st[k]) + '</div>'; });
+        notes.forEach(function (k) { h += '<div class="card flat"><div class="k2">' + esc(D.labels[k] || (k === 'jr-wish' ? 'Her wish' : k)) + '</div>' + esc(st[k]) + '</div>'; });
       }
       var last = evs.slice(0, 15);
       if (last.length) {
@@ -951,6 +936,7 @@
   daysPage();
   clampNotes();
   finder();
+  window.TDK.tools();
   reveal();
   addEventListener('hashchange', reveal);
   historyPage();

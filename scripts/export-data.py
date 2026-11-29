@@ -501,6 +501,7 @@ def main():
     for f in ["itinerary-4-16-dec.md", "pins-and-stops.md", "costs.md", "care-one-pager.md", "her-tips.md"]:
         shutil.copy(SRC / f, OUT / "md" / f)
     shutil.copy(SRC / "solo" / "solo-10-16-dec.md", OUT / "md" / "solo-10-16-dec.md")
+    wr("care.json", rd(SRC / "care-now.json"))
     shutil.copy(SRC / "prep" / "packing.md", OUT / "md" / "packing.md")
     print("her days", [d["label"] for d in her["days"]], "images", len(IMGS), "quests", sum(len(c["items"]) for c in her["quest"]["cards"]), "trip days", len(trip["days"]), "pins", len(trip["pins"]))
 

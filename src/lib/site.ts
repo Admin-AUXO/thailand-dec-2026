@@ -14,8 +14,8 @@ export const SITES = {
       ['today', 'Today', '', 'sun'],
       ['days', 'Days', 'days/', 'cal'],
       ['quest', 'Quest', 'quest/', 'star'],
-      ['pack', 'Pack', 'pack/', 'bag'],
-      ['phrases', 'Phrases', 'phrases/', 'chat']
+      ['journal', 'Journal', 'journal/', 'book'],
+      ['more', 'More', 'more/', 'grid']
     ]
   },
   trip: {
@@ -30,7 +30,7 @@ export const SITES = {
       ['today', 'Today', '', 'sun'],
       ['days', 'Days', 'days/', 'cal'],
       ['places', 'Places', 'places/', 'pin'],
-      ['phrases', 'Phrases', 'phrases/', 'chat'],
+      ['spend', 'Money', 'spend/', 'wallet'],
       ['more', 'More', 'more/', 'grid']
     ]
   }

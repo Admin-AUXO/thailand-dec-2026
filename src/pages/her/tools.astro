@@ -1,0 +1,9 @@
+---
+import App from '../../layouts/App.astro';
+import Tools from '../../components/Tools.astro';
+import { todayDays } from '../../lib/her';
+const stays = todayDays.filter((d: any) => d.stay).map((d: any) => ({ date: d.date, ...d.stay }));
+---
+<App site="her" title="Tools" tab="more" page="tools" data={{ stays }}>
+  <Tools site="her" />
+</App>
