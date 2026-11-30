@@ -5,9 +5,10 @@
   function parse(v, d) { try { var o = JSON.parse(v); return o && typeof o === 'object' ? o : d; } catch (e) { return d; } }
   function mins(t) { return +t.slice(0, 2) * 60 + +t.slice(3); }
   function pad(n) { return ('0' + n).slice(-2); }
-  K.prefs = function () { return parse(S.get('jr-food'), { p: [], a: [], l: '' }); };
+  function safe(o) { return o ? { p: Array.isArray(o.p) ? o.p : [], a: Array.isArray(o.a) ? o.a : [] } : null; }
+  K.prefs = function () { return safe(parse(S.get('jr-food'), {})); };
   function herRows() { var c = K.J('td26.her.cache', null), o = {}; if (c && c.rows) c.rows.forEach(function (r) { o[r.id] = r.note; }); return o; }
-  K.hers = function () { return TD.site === 'trip' ? parse(herRows()['jr-food'], null) : K.prefs(); };
+  K.hers = function () { return TD.site === 'trip' ? safe(parse(herRows()['jr-food'], null)) : K.prefs(); };
 
   var MEALS = [['b', 'Breakfast', 360, 645], ['l', 'Lunch', 690, 870], ['s', 'Snack', 870, 1035], ['d', 'Dinner', 1050, 1290], ['n', 'Late bite', 1290, 1440]];
   K.meal = function (m) {
@@ -91,6 +92,8 @@
     if (now.date >= '2026-12-05' && now.date < '2026-12-11' && now.mins >= 1080) h += '<section class="ask"><span>Tonight\'s question</span><p>' + esc(q) + '</p></section>';
     return h;
   };
+  K.careNow = function () { return ''; };
+  /*TRIP*/
   K.careNow = function (now) {
     var C = TD.care;
     if (TD.site !== 'trip' || !C) return '';
@@ -114,10 +117,13 @@
     h += '<div class="acts">' + (o ? '<button class="btn sm fill" data-show="' + esc(cardFor(p).th) + '" data-e="' + esc(cardFor(p).en) + '">Her order card</button>' : '') + '<a class="btn sm" href="' + TD.root + 'letters/">Write a letter</a></div></section>';
     return h;
   };
+  /*END*/
   function cardFor(p) {
     var c = K.orderCard(p, 'him');
+    /*TRIP*/
     c.th = c.th.replace(/ผมแพ้/g, 'แฟนของผมแพ้');
     c.en = c.en.replace(/^I am allergic/, 'My girlfriend is allergic').replace('for me', 'for her');
+    /*END*/
     return c;
   }
   document.addEventListener('click', function (ev) {
@@ -146,7 +152,7 @@
   function guide() {
     var root = $('#food');
     if (!root || !F) return;
-    var slot = (K.meal(K.bkk().mins) || { k: 'b' }).k, mine = true, q = '';
+    var slot = (K.meal(K.bkk().mins) || { k: 'b' }).k, mine = true;
     function P() { return mine ? K.prefs() : K.hers() || { p: [], a: [], l: '' }; }
     function set(list, id) {
       var p = K.prefs(), a = p[list], i = a.indexOf(id);

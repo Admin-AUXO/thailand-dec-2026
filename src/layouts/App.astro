@@ -78,7 +78,7 @@ const cfg = {
 {data !== undefined ? <script type="application/json" id="page-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}></script> : null}
 <script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
 {site === 'her' ? <div class="ov" id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-h" hidden><div class="sheet paper"><h2 id="letter-h">For you</h2><p id="letter-t"></p><i id="letter-d"></i><button class="btn fill" id="letter-x">Close</button></div></div> : null}
-<script is:inline set:html={js.replace('/*KEEPSAKE*/', () => live + keepsake + carejs)}></script>
+<script is:inline set:html={js.replace('/*KEEPSAKE*/', () => live + keepsake + (site === 'her' ? carejs.replace(/\/\*TRIP\*\/[\s\S]*?\/\*END\*\//g, '') : carejs))}></script>
 {page === 'spend' || page === 'notes' ? <script is:inline set:html={tracker}></script> : null}
 </div></body>
 </html>

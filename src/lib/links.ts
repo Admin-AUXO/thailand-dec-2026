@@ -80,7 +80,7 @@ map.set('MuvMi', 'https://muvmi.co/');
 
 const escRx = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const names = [...map.keys()].sort((a, b) => b.length - a.length);
-const RX = new RegExp(`(?<![\\w@/.-])(?:${names.map(escRx).join('|')})(?![\\w@])|\\+66[\\d ]{8,13}\\d`, 'g');
+const RX = new RegExp(`(?<![\\w@/.-])(?:${names.map(escRx).join('|')})(?![\\w@])|\\+66[\\d ]{8,13}\\d|(?<!\\d)(?:1155|1669)(?!\\d)`, 'g');
 const SKIP = /^(a|small|button|summary|script|style|textarea|svg|h1|h2|label|figcaption|title)$/;
 const VOID = /^(br|img|input|hr|meta|link|path|circle)$/;
 const BLOCK = /^(div|section|li|p|details)$/;
@@ -88,7 +88,7 @@ const BLOCK = /^(div|section|li|p|details)$/;
 export const placeFor = (text: string): string => {
   RX.lastIndex = 0;
   const m = RX.exec(text.replace(/<[^>]+>/g, ''));
-  return m && !m[0].startsWith('+') ? map.get(m[0]) || '' : '';
+  return m && !/^(\+|1155$|1669$)/.test(m[0]) ? map.get(m[0]) || '' : '';
 };
 
 const tidy = (s: string) =>
@@ -117,7 +117,7 @@ export function autolink(html: string): string {
       }
       if (skip > 0 || !part.trim()) return raw > 0 ? part : tidy(part);
       return range(tidy(part)).replace(RX, (hit) => {
-        if (hit.startsWith('+')) return `<a class="al" href="tel:${hit.replace(/ /g, '')}">${hit}</a>`;
+        if (/^(\+|1155$|1669$)/.test(hit)) return `<a class="al" href="tel:${hit.replace(/ /g, '')}">${hit}</a>`;
         const url = map.get(hit)!;
         if (seen.has(url)) return hit;
         seen.add(url);

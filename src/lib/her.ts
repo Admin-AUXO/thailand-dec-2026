@@ -1,4 +1,4 @@
-import { GM, her, herPhrases, images, img } from './data';
+import { GM, trip, her, herPhrases, images, img } from './data';
 
 const t = (c: any) => (typeof c === 'string' ? c : c.t);
 const strip = (s: string) => s.replace(/<[^>]+>/g, '');
@@ -10,7 +10,8 @@ export const stays = (her.blocks.stays[0]?.rows ?? []).map((r: any[]) => {
   const nights = t(r[0]);
   const nums = [...nights.matchAll(/\d+/g)].map((m) => +m[0]);
   const addr = t(r[2]);
-  const th = (addr.match(/[\u0E00-\u0E7F][^·]*/) || [''])[0].trim();
+  const known = trip.stays.find((s: any) => /S-Cape/.test(s.name) && /S-Cape/.test(strip(t(r[1]))));
+  const th = known ? known.th : (addr.match(/[\u0E00-\u0E7F][^·]*/) || [''])[0].trim();
   const link = typeof r[1] === 'object' ? r[1].u || '' : '';
   const url = /google\.[^/]+\/maps/.test(link) ? link : link ? GM + encodeURIComponent(addr.split('·')[0].trim()) : '';
   return { nights, from: nums[0], to: nums[nums.length - 1], name: strip(t(r[1])), desc: typeof r[1] === 'object' ? r[1].s : '', url, addr: addr.split('·')[0].trim(), th, inout: t(r[3]) };

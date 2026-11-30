@@ -42,7 +42,7 @@ const bl = (b: any) => `l-${b.leg || leg}`;
   );
   if (b.type === 'note' || b.type === 'text') return <section class={`card flat ${bl(b)}`}><div set:html={b.html} /></section>;
   if (b.type === 'kv') return (
-    <section class={`card ${bl(b)}`}>{b.title ? <h3>{b.title}</h3> : null}<div class="kv">{b.rows.map((r: any[]) => (<><b>{r[0]}</b><span set:html={r[1]} /></>))}</div></section>
+    <section class={`card ${bl(b)}`}>{b.title ? <h3>{b.title}</h3> : null}<div class="kv">{b.rows.map((r: any[]) => (<><b>{r[0]}</b><span><Cell c={r[1]} /></span></>))}</div></section>
   );
   if (b.type === 'stats') return <div class="stats">{b.items.map((i: string[]) => <div><b>{i[0]}</b><span>{i[1]}</span></div>)}</div>;
   if (b.type === 'photos') return <Photos items={b.items} />;
