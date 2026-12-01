@@ -4,7 +4,7 @@ import { RATE } from '../lib/data';
 const { her = false } = Astro.props;
 const gb = (r: string) => { const v = r.split('–').map((x) => '£' + Math.max(1, Math.round(+x.replace(/,/g, '') / RATE))); return v.length > 1 && v.every((x) => x === v[0]) ? v[0] : v.join('–'); };
 ---
-<p class="sub">Typical 2025–26 prices and what to do when a plan breaks. <span class="pb-ok">✓</span> means checked against a current source; the rest are good estimates.</p>
+<p class="sub">Typical prices, and what to do when a plan breaks. <span class="pb-ok">✓</span> marks a confirmed price; the others are estimates.</p>
 <nav class="pb-jump"><a href="#pb-backup">Plan B</a><a href="#pb-prices">Prices</a><a href="#pb-sos">Help</a></nav>
 <h2 class="lk-h" id="pb-backup">If this happens</h2>
 <div class="pb-list">

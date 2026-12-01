@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const sites = {
-  her: { bg: '#BE185D', fg: '#FFF1F5', glyph: (s) => `<circle cx="${s / 2}" cy="${s * 0.46}" r="${s * 0.17}" fill="#FDE68A"/><path d="M${s * 0.2} ${s * 0.66} q${s * 0.075} -${s * 0.06} ${s * 0.15} 0 t${s * 0.15} 0 t${s * 0.15} 0 t${s * 0.15} 0" stroke="#fff" stroke-width="${s * 0.035}" fill="none" stroke-linecap="round"/><path d="M${s * 0.25} ${s * 0.76} q${s * 0.075} -${s * 0.06} ${s * 0.15} 0 t${s * 0.15} 0 t${s * 0.15} 0" stroke="#fff" stroke-width="${s * 0.035}" fill="none" stroke-linecap="round" opacity=".7"/>` },
-  trip: { bg: '#C2410C', fg: '#FFF7ED', glyph: (s) => `<path d="M${s * 0.2} ${s * 0.68} L${s * 0.5} ${s * 0.28} L${s * 0.8} ${s * 0.68} Z" fill="#fff"/><circle cx="${s * 0.5}" cy="${s * 0.5}" r="${s * 0.05}" fill="#C2410C"/><rect x="${s * 0.2}" y="${s * 0.72}" width="${s * 0.6}" height="${s * 0.05}" rx="${s * 0.025}" fill="#FDBA74"/>` }
+  her: { bg: '#2F6F73', fg: '#F6F4EF', glyph: (s) => `<circle cx="${s / 2}" cy="${s * 0.46}" r="${s * 0.17}" fill="#F2E3C6"/><path d="M${s * 0.2} ${s * 0.66} q${s * 0.075} -${s * 0.06} ${s * 0.15} 0 t${s * 0.15} 0 t${s * 0.15} 0 t${s * 0.15} 0" stroke="#fff" stroke-width="${s * 0.035}" fill="none" stroke-linecap="round"/><path d="M${s * 0.25} ${s * 0.76} q${s * 0.075} -${s * 0.06} ${s * 0.15} 0 t${s * 0.15} 0 t${s * 0.15} 0" stroke="#fff" stroke-width="${s * 0.035}" fill="none" stroke-linecap="round" opacity=".7"/>` },
+  trip: { bg: '#35577D', fg: '#F4F6F8', glyph: (s) => `<path d="M${s * 0.2} ${s * 0.68} L${s * 0.5} ${s * 0.28} L${s * 0.8} ${s * 0.68} Z" fill="#fff"/><circle cx="${s * 0.5}" cy="${s * 0.5}" r="${s * 0.05}" fill="#35577D"/><rect x="${s * 0.2}" y="${s * 0.72}" width="${s * 0.6}" height="${s * 0.05}" rx="${s * 0.025}" fill="#9DB8D8"/>` }
 };
 const svg = (c, s, pad) => {
   const g = c.glyph(s);

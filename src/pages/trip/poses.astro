@@ -17,7 +17,7 @@ const li = (a: string[]) => a;
       <summary>{c.day} · {c.n}</summary>
       <div class="in">
         <p class="note">{c.when}</p>
-        {c.shots.map((s: any) => <div class="pl"><em>{s.who === 'S' ? 'Solo' : 'Couple'}</em><span><b>{pn[s.pose]?.n}.</b> {s.t}</span></div>)}
+        {c.shots.map((s: any) => <div class="pl"><em>{s.who === 'S' ? 'Solo' : 'Together'}</em><span><b>{pn[s.pose]?.n}.</b> {s.t}</span></div>)}
         <p><b>Where to stand:</b> {c.stand}</p>
         <p><b>Phone:</b> {c.phone}</p>
       </div>

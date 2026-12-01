@@ -4,6 +4,6 @@ import Blocks from '../../components/Blocks.astro';
 import { her, RATE } from '../../lib/data';
 ---
 <App site="her" title="Your costs" tab="" leg="slate" page="costs">
-  <p class="fx">Rate used: £1 = ฿{RATE}. Prices are rounded.</p>
+  <p class="fx">Rate: £1 = ฿{RATE}, rounded.</p>
   <Blocks blocks={her.blocks.costs.filter((b: any) => b.type !== 'photos')} leg="slate" />
 </App>

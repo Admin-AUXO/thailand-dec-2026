@@ -228,7 +228,7 @@
       soon: function (id) { if (cfg) { clearTimeout(timer); timer = setTimeout(run, /^jr-(feel|wish)$/.test(id || '') ? 300 : 4000); } },
       run: run,
       others: function () { return cfg ? exchange('spend').then(function (a) { return a.shared; }) : Promise.reject(new Error('off')); },
-      state: function () { return cfg ? (Object.keys(S.out.i).length ? Object.keys(S.out.i).length + ' waiting to sync' : cur.ok ? 'Synced ' + new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(cur.ok) : 'Not synced yet') : 'Sync is off: changes stay on this phone. Export a backup now and then.'; },
+      state: function () { return cfg ? (Object.keys(S.out.i).length ? Object.keys(S.out.i).length + ' waiting to sync' : cur.ok ? 'Synced ' + new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' }).format(cur.ok) : 'Not synced yet') : 'Sync is off. Changes stay on this phone, so save a backup now and then.'; },
       pullRaw: function () { return cfg ? exchange('her').then(function (a) { return { rows: a.her.rows, events: a.her.events.map(function (e) { return { id: e.item, dv: e.device, t: Date.parse(e.at) }; }) }; }) : Promise.reject(new Error('off')); }
     };
   })();
@@ -244,6 +244,11 @@
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register(TD.root + 'sw.js', { scope: TD.root }).catch(function () {});
+    navigator.serviceWorker.ready.then(function () {
+      var k = 'td-offline-' + TD.site, had = false;
+      try { had = localStorage.getItem(k) === '1'; } catch (e) {}
+      if (!had && navigator.serviceWorker.controller) { try { localStorage.setItem(k, '1'); } catch (e) {} toast('Saved for offline use'); }
+    });
   }
 
   (function installUi() {
@@ -865,13 +870,13 @@
         var d = JSON.parse(t);
         if (!d.state) throw new Error('bad');
         var n = S.load(d);
-        toast('Imported ' + n + ' items');
+        toast('Restored ' + n + ' items');
         render();
       }).catch(function () { toast('That file is not a backup'); });
       im.value = '';
     });
     var sy = $('#syncnow');
-    if (sy) sy.addEventListener('click', function () { sync.on ? sync.run().then(render) : toast('Sync is off on this build'); });
+    if (sy) sy.addEventListener('click', function () { sync.on ? sync.run().then(render) : toast('Sync is not set up on this build'); });
     var st = $('#syncstate');
     function stUi() { if (st) st.textContent = sync.state(); }
     stUi();

@@ -6,18 +6,18 @@ export const PRICES: { g: string; rows: Price[] }[] = [
     ['Grab, Chinatown to Sai Tai Mai', '250–400', 'Sunday morning, light traffic'],
     ['Grab, Sai Tai Mai to Lat Krabang', '450–750', 'About 45 km; avoid 16:00–19:00'],
     ['Grab, Lat Krabang to BKK at 04:15', '180–300', 'Flat night fares, tolls included'],
-    ['MRT ride', '17–45', 'Blue Line is not the ฿20 flat fare'],
+    ['MRT ride', '17–44', 'Blue Line is not the ฿20 flat fare'],
     ['Airport Rail Link', '15–45', 'Makkasan to BKK about ฿35'],
     ['Tuk-tuk, short hop', '80–200', 'Agree first; walk away from "tours"']
   ] },
   { g: 'Kanchanaburi and Erawan', rows: [
     ['Scooter, 110–125cc, per day', '200–300', 'Cash deposit ฿1,000–3,000 + passport copy, never the passport', true],
-    ['Geared 150–155cc bike, per day', '500–800', 'Few listings; confirm by message'],
+    ['Geared 150–155cc bike, per day', '350–800', 'OK Bike lists no price; confirm by message'],
     ['Petrol, Gasohol 95, per litre', '36–39', 'Erawan return about ฿100–200'],
     ['Erawan National Park, per person', '300', '+ ฿20 per motorbike. 08:00–16:30, last entry 15:30. Cash', true],
     ['Thailand-Burma Railway Centre', '160', '09:00–16:00', true],
     ['JEATH War Museum', '50', ''],
-    ['Golden Mount, Bangkok', '100', 'Recently raised from ฿50']
+    ['Golden Mount, Bangkok', '100', 'Was ฿50 before']
   ] },
   { g: 'Food and drink', rows: [
     ['Street meal', '50–90', 'One plate or bowl'],
@@ -29,7 +29,7 @@ export const PRICES: { g: string; rows: Price[] }[] = [
   ] },
   { g: 'Other', rows: [
     ['Thai massage, 1 hour', '250–450', 'Kanchanaburi ฿200–300'],
-    ['Tourist SIM or eSIM, 15 days', '299–699', 'eSIM 10 GB about $8–12'],
+    ['Tourist SIM or eSIM, 15 days', '599–699', 'dtac 599, AIS or True 699. ฿299 buys only 8 days'],
     ['ATM withdrawal fee', '220', 'Per withdrawal. Choose "without conversion"']
   ] }
 ];
@@ -48,16 +48,15 @@ export const BACKUPS: [string, string, string][] = [
 ];
 
 export const QUOTES: [string, string][] = [
-  ['A journey of a thousand li commences with a single step.', 'Lao Tzu'],
-  ['We suffer more often in imagination than in reality.', 'Seneca'],
-  ['Hold every hour in your grasp.', 'Seneca'],
+  ['A journey of a thousand li begins with a single step.', 'Lao Tzu, Tao Te Ching'],
+  ['We suffer more often in imagination than in reality.', 'Seneca, Letters'],
+  ['Hold every hour in your grasp.', 'Seneca, Letters'],
   ['Heaven is under our feet as well as over our heads.', 'Thoreau, Walden'],
-  ['The earth laughs in flowers.', 'Emerson'],
-  ['Such as are thy habitual thoughts, such also will be the character of thy mind.', 'Marcus Aurelius'],
+  ['Earth laughs in flowers.', 'Emerson, Hamatreya'],
   ['All that we are is the result of what we have thought.', 'Dhammapada'],
   ['Health is the greatest of gifts, contentment the greatest of riches.', 'Dhammapada'],
-  ['Mai pen rai: never mind, it is nothing.', 'Thai saying'],
-  ['Sabai sabai: take it easy, be at ease.', 'Thai saying']
+  ['Mai pen rai: never mind, it is nothing.', 'A Thai saying'],
+  ['Sabai sabai: take it easy, be at ease.', 'A Thai saying']
 ];
 
 export type Seven = [string, string, string, string, number, string, string];
@@ -69,7 +68,7 @@ export const SEVEN: { g: string; img: string; rows: Seven[] }[] = [
     ['Pork rice soup (jok) cup', 'โจ๊กหมู', '40', 'pork · egg', 0, 'Gentlest hot meal', 'S'],
     ['Steamed bun', 'ซาลาเปา', '15–25', 'pork or custard', 0, 'Mild snack from the steamer', 'HS'],
     ['Pad see ew ready meal', 'ผัดซีอิ๊วหมู', '45', 'pork · egg · soy', 0, 'Mild microwave dinner', ''],
-    ['Basil chicken rice', 'ข้าวกะเพราไก่', '35–50', 'chicken · egg', 3, 'Spicy: his, not hers', '']
+    ['Basil chicken rice', 'ข้าวกะเพราไก่', '35–50', 'chicken · egg', 3, 'Spicy, so not the mild choice', '']
   ] },
   { g: 'Drinks and electrolytes', img: 'x-ors', rows: [
     ['Water, 600 ml to 1.5 L', 'น้ำดื่ม', '7–15', '', 0, 'Sealed and safe', 'HS'],
@@ -90,21 +89,21 @@ export const SEVEN: { g: string; img: string; rows: Seven[] }[] = [
 
 export const TIPS: [string, string][] = [
   ['Water', 'Sealed bottles only. Restaurant tube ice (with a hole) is factory-made and fine; skip loose crushed ice at roadside stalls.'],
-  ['Stalls', 'Pick busy ones, food cooked in front of you and served hot. Skip anything left sitting out.'],
+  ['Stalls', 'Pick busy ones: food cooked in front of you and served hot. Skip anything left sitting out.'],
   ['Spice', '"Mai phet" (ไม่เผ็ด) not spicy · "phet nit noi" (เผ็ดนิดหน่อย) a little · "mai sai prik" (ไม่ใส่พริก) no chilli.'],
   ['Riding days', 'About 3–4 L a day, roughly 500 ml an hour. One electrolyte per 1.5 L of water. Pale is fine.'],
   ['Fruit', 'Eat what you peel yourself: banana, mango, pomelo, rambutan.'],
-  ['Thai tea', 'Very sweet, made with condensed milk. Ask "wan noi" (หวานน้อย) for less sugar; skip it if the stomach is off.'],
+  ['Thai tea', 'Sweet, made with condensed milk. Ask "wan noi" (หวานน้อย) for less sugar; skip it if the stomach is off.'],
   ['Alcohol', 'Never before riding. In the heat, one water for every beer.'],
   ['Vegetarian', 'Yellow flags with red "เจ" (jay): no meat, fish sauce or egg. Say "gin jay" (กินเจ).'],
-  ['Upset stomach', 'Rest, ORS, rice soup, bananas. Pharmacy: activated charcoal (ผงถ่าน), loperamide (โลเพอราไมด์) only without fever.'],
+  ['Upset stomach', 'Rest, ORS, rice soup and bananas. At the pharmacy: activated charcoal (ผงถ่าน), or loperamide (โลเพอราไมด์) only without fever.'],
   ['See a doctor', 'Fever, blood, vomiting you cannot stop, or still ill after 48 hours.']
 ];
 
 export type ChainItem = [string, string, string, number, string, string];
 export const CHAINS: { n: string; where: string; items: ChainItem[] }[] = [
   { n: "McDonald's", where: 'Kanchanaburi town, Suvarnabhumi airport, everywhere in Bangkok', items: [
-    ['Samurai Pork Burger', 'เบอร์เกอร์หมูซามูไร', '120–130', 0, 'pork', 'Thai classic, sweet teriyaki glaze'],
+    ['Samurai Pork Burger', 'เบอร์เกอร์หมูซามูไร', '109–130', 0, 'pork', 'Thai classic, sweet teriyaki glaze'],
     ['Corn Pie', 'พายข้าวโพด', '35–45', 0, 'veg', 'Sweet corn custard in the fried pie'],
     ['Pineapple Pie', 'พายสับปะรด', '35–45', 0, 'veg', ''],
     ['McJoke rice porridge', 'แมคโจ๊ก', '35', 0, 'pork', 'Breakfast only, gentle on the stomach'],

@@ -6,7 +6,9 @@ import { QUOTES } from './extras';
 
 export const tripPlan = { days: trip.days.map((d: any) => ({ date: d.date, label: d.label, b: buildPlan(d.date, dayRows(d)) })), quotes: QUOTES };
 
-const words = herPhrases.flatMap((s: any) => s.cards || []).filter((c: any) => c.show !== false && c.thai && c.pron).slice(0, 40).map((c: any) => ({ en: c.en, pron: c.pron, thai: c.thai }));
+const WORDS = ['No worries', 'Water, please', 'No ice, please', 'A little spicy', 'Too expensive', 'Hello', 'Thank you', 'Not spicy, please', 'Delicious', 'How much?'];
+const pool = herPhrases.flatMap((s: any) => s.cards || []).filter((c: any) => c.thai && c.pron);
+const words = WORDS.map((w) => pool.find((c: any) => c.en === w)).filter(Boolean).map((c: any) => ({ en: c.en, pron: c.pron, thai: c.thai }));
 export const herPlan = { days: herDays.map((d: any) => ({ date: d.date, label: d.label, b: buildPlan(d.date, d.rows) })), words, quotes: QUOTES };
 
 const COVER: Record<string, [string, string]> = {

@@ -30,7 +30,7 @@ export const bases: Base[] = (() => {
       const b = /^- (.*)$/.exec(line);
       if (!b || PRIVATE.test(b[1])) continue;
       const link = MAP.exec(b[1]);
-      const text = b[1].replace(MAP, '');
+      const text = b[1].replace(MAP, '').replace(/\s*Ratings? not found(?: \(check\))?\.?/gi, '').replace(/\s*Hours(?: and closed days)? not confirmed \(check\)\.?/gi, ' Check hours on the day.').replace(/\s{2,}/g, ' ');
       const html = mdi(text);
       const nm = /^<strong>(.*?)<\/strong>[\s,.:;]*/.exec(html);
       places.push({ k: kindOf(head, text), name: nm ? nm[1] : '', rest: nm ? html.slice(nm[0].length) : html, url: link ? link[1] : '' });

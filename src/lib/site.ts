@@ -5,11 +5,11 @@ export const SITES = {
   her: {
     key: 'her' as const,
     app: 'thailand-her',
-    name: 'Thailand · her guide',
-    short: 'Her Thailand',
+    name: 'Thailand, 5–11 Dec',
+    short: 'Thailand',
     color: '#2F6F73',
     dark: '#8CC7C4',
-    bg: '#FFF1F5',
+    bg: '#F6F4EF',
     tabs: [
       ['today', 'Today', '', 'sun'],
       ['days', 'Days', 'days/', 'cal'],
@@ -21,7 +21,7 @@ export const SITES = {
   trip: {
     key: 'trip' as const,
     app: 'thailand-trip',
-    name: 'Thailand trip 4–16 Dec',
+    name: 'Thailand, 4–16 Dec',
     short: 'Trip',
     color: '#35577D',
     dark: '#9DB8D8',

@@ -88,11 +88,15 @@ for (const [site, c] of Object.entries(SITES)) {
   const hash = createHash('sha256');
   for (const f of walk(dir).sort()) if (!f.endsWith('sw.js')) hash.update(readFileSync(f));
   const v = hash.digest('hex').slice(0, 12);
+  const FONT = "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap";
   const sw = `const CACHE = 'td26-${site}-${v}';
 const SCOPE = self.registration.scope;
 const FILES = ${JSON.stringify(files)};
+const FONT = ${JSON.stringify(FONT)};
+const FC = 'td26-fonts';
+const fonts = () => caches.open(FC).then((c) => fetch(FONT).then((res) => { c.put(FONT, res.clone()); return res.text(); }).then((t) => Promise.all((t.match(/https:[^)]+\.woff2/g) || []).map((u) => fetch(u, { mode: 'cors' }).then((f) => c.put(u, f))))).catch(() => {}));
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(new URL(f, SCOPE).href, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(new URL(f, SCOPE).href, { cache: 'reload' })))).then(fonts).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('td26-${site}-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -101,6 +105,7 @@ self.addEventListener('fetch', (e) => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
+  if (u.host === 'fonts.googleapis.com' || u.host === 'fonts.gstatic.com') { e.respondWith(caches.match(r.url, { cacheName: FC }).then((hit) => hit || fetch(r).then((res) => { const cp = res.clone(); caches.open(FC).then((c) => c.put(r.url, cp)); return res; }))); return; }
   if (u.origin !== location.origin || !u.href.startsWith(SCOPE)) return;
   e.respondWith(
     caches.match(r, { ignoreSearch: true }).then((hit) => {

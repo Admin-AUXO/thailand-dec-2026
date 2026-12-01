@@ -89,6 +89,16 @@ def resolve(u):
 
 
 
+DAY_NOTES = {
+    "Sat 5": ("Yaowarat after dark is Bangkok at its most vivid: neon, steam and a street made for walking.", "Eat one plate on the main road, skip the rooftop and go straight back to the loft."),
+    "Sun 6": ("The Golden Mount at 07:00 is cool and quiet, with the best view of the old city.", "Skip the climb: breakfast at On Lok Yun, then rest before the bus."),
+    "Mon 7": ("The bridge at sunrise is misty and almost empty, and the Railway Centre tells the story of the line.", "Skip sunrise and the cave temple. Start with breakfast at Sittisang Café, then the Railway Centre."),
+    "Tue 8": ("Erawan's seven tiers of turquoise pools are quietest before 09:00.", "Climb tiers 1–3 only (about 40 min), swim, and rest at the river."),
+    "Wed 9": ("A travel day with a pool and an easy dinner at the end of it.", "Skip the souvenir stop and eat at Varvana Cafe, a short walk from the stay."),
+    "Thu 10": ("The one night the Train Night Market is open: vintage stalls, food and live music.", "Stay by the pool, book the Thai massage and skip the market."),
+    "Fri 11": ("A short, simple morning, so the early start stays easy.", "Pack on Thursday night, so the 04:00 alarm is the only job."),
+}
+
 MAXW = 9
 CUTS = (" (", ", ", "; ", " \u2014 ", " \u2013 ", ". ")
 LINKS = (" for ", " and ", " then ", " with ", " by ", " from ", " before ", " after ")
@@ -271,6 +281,7 @@ def build_her():
     for d in day_list:
         d["title"] = " · ".join(s["title"] for s in d["sections"][:1])
         d["intro"] = ""
+        d["why"], d["tired"] = DAY_NOTES.get(d["label"], ("", ""))
     return {"welcome": welcome, "days": day_list, "blocks": blocks, "places": places}, img_keys
 
 
@@ -486,6 +497,8 @@ def main():
             g2["tip"] = ""
         g2["cards"] = [dict(c, pron="khop khun ka", polite=False) if c.get("en") == "Thank you" and not c.get("show") else c for c in g2["cards"]]
         g2["title"] = g2["title"].replace(" and weed shops", "")
+        g2["tip"] = g2["tip"].replace("khrap or ka", "ka")
+        g2["cards"] = [dict(c, pron=c["pron"].replace("pom / chan", "chan")) if c.get("pron") else c for c in g2["cards"]]
         her_ph.append(g2)
     assert not BAD.search(json.dumps([[g["title"], g["tip"], [list(c.values()) for c in g["cards"]], g["tiles"]] for g in her_ph], ensure_ascii=False)), "her phrases hold private content"
     ess = [b for b in her["blocks"]["phrases"] if b["type"] == "table"]

@@ -6,8 +6,8 @@ const slots = [['b', 'Breakfast'], ['l', 'Lunch'], ['s', 'Snack'], ['d', 'Dinner
 <div id="food">
   {site === 'trip' ? <div class="chips"><button class="chip" data-who="me" aria-pressed="true">For me</button><button class="chip" data-who="her" aria-pressed="false">For her</button></div> : null}
   <section class="card"><h2>Order card</h2><div id="f-card"></div><p class="warn" id="f-warn" hidden>For an allergy, show this to the person cooking, not only the waiter. Dish notes are general and recipes vary, so always ask.</p></section>
-  <details class="fold"><summary>{site === 'her' ? 'What I eat' : 'What I eat'}</summary><div class="in">
-    <p class="note">{site === 'her' ? 'He sees these, so he can order for you.' : 'Your own settings. Hers come from her app.'}</p>
+  <details class="fold"><summary>What I eat</summary><div class="in">
+    <p class="note">{site === 'her' ? 'I can see these, so I can order for you.' : 'Your own settings. Hers sync from her app.'}</p>
     <h3>Diet</h3><div class="pf">{DIET.map((d) => <button type="button" data-list="p" data-pref={d[0]} aria-pressed="false">{d[1]}</button>)}</div>
     <h3>Taste</h3><div class="pf">{TASTE.map((d) => <button type="button" data-list="p" data-pref={d[0]} aria-pressed="false">{d[1]}</button>)}</div>
     <h3>Allergies</h3><div class="pf">{ALLERGY.map((d) => <button type="button" data-list="a" data-pref={d[0]} aria-pressed="false">{d[1]}</button>)}</div>

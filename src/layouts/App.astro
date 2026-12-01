@@ -67,7 +67,7 @@ const cfg = {
   <a class="pill" id="sync" href={`${root}history/`}><i></i><span>Sync off</span></a>
 </div></header>
 <main class="wrap">
-  <div class="banner" id="off">You are offline. Everything already opened still works, and ticks sync later.</div>
+  <div class="banner" id="off">You are offline. Pages you have opened still work, and changes sync later.</div>
   <div class="install" id="inst"><span id="inst-t"></span><button class="btn sm fill" id="inst-b" hidden>Install</button><button class="btn sm ghost" id="inst-x" aria-label="Dismiss">✕</button></div>
   {sub ? <p class="sub" style="margin-top:12px">{sub}</p> : null}
   <div class={`pg-${page}`} set:html={body} />

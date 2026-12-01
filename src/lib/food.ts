@@ -29,7 +29,7 @@ export const TASTE: [string, string, string][] = [
 export type Dish = { n: string; th: string; d: string; m: string; has: string; s: number; k: string; w?: string };
 export const DISHES: Dish[] = [
   { n: 'Khao tom', th: 'ข้าวต้ม', d: 'Soft rice soup, easy on the stomach', m: 'bl', has: 'pork fishsauce', s: 0, k: 'light warm', w: 'Morning stalls' },
-  { n: 'Jok', th: 'โจ๊ก', d: 'Smooth rice porridge with ginger', m: 'bn', has: 'pork egg', s: 0, k: 'light warm', w: 'Joke stalls' },
+  { n: 'Jok', th: 'โจ๊ก', d: 'Smooth rice porridge with ginger', m: 'bn', has: 'pork egg', s: 0, k: 'light warm', w: 'Morning stalls' },
   { n: 'Moo ping and sticky rice', th: 'หมูปิ้งข้าวเหนียว', d: 'Grilled pork skewers, the Thai breakfast', m: 'b', has: 'pork fishsauce milk', s: 0, k: 'protein quick', w: 'Street grills' },
   { n: 'Eggs, toast and coffee', th: 'ไข่กระทะ ขนมปัง', d: 'Pan eggs the old Bangkok way', m: 'b', has: 'egg pork milk', s: 0, k: 'protein', w: 'On Lok Yun' },
   { n: 'Khao man gai', th: 'ข้าวมันไก่', d: 'Poached chicken on rich rice', m: 'bld', has: 'chicken', s: 0, k: 'protein' },
@@ -70,7 +70,7 @@ export const ASK = [
   'What was the best small moment today?',
   'What are you looking forward to tomorrow?',
   'What would make tomorrow easier for you?',
-  'What is something you have never told me about a holiday you loved?',
+  'What is a holiday memory you have never told me?',
   'Which place today would you bring us back to, and why?',
   'What have you been proud of this year?',
   'What should we always remember about this week?'

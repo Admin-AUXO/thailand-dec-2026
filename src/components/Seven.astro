@@ -11,7 +11,7 @@ const SP = ['', '·', '··', '···'];
 ---
 {hero ? <figure class="sv-hero"><img src={hero.src} alt={hero.cap} width={hero.w} height={hero.h} loading="lazy" decoding="async" /><figcaption>{hero.cap}</figcaption></figure> : null}
 <div class="tr-sum" id="tr-sum"></div>
-<p class="sub">Tap <b>×</b> each time you try something; it counts up and syncs. Double-tap to take one off. <b>H</b> good on a hot riding day · <b>S</b> good when the stomach is off · dots = spice. Prices in baht, 2025–26.</p>
+<p class="sub">Tap <b>×</b> each time you try something. Double-tap to take one off. <b>H</b> is good on a hot riding day, <b>S</b> when your stomach is off, and dots show spice. Prices in baht.</p>
 {SEVEN.map((g) => { const f = fig(g.img, g.g); return (
   <section class="sv-g">
     <header>{f ? <img src={f.src} alt={g.g} width={f.w} height={f.h} loading="lazy" decoding="async" /> : null}<h3>{g.g}</h3></header>
@@ -27,7 +27,7 @@ const SP = ['', '·', '··', '···'];
   ))}
 </section>
 <h2 class="lk-h">Chains with Thai-only items</h2>
-<p class="sub">Safe, air-conditioned and open late, with menus you will not find at home. Prices ±20%; "?" means check the board.</p>
+<p class="sub">Air-conditioned, clean and open late, with menu items you will not find at home. Prices ±20%; "?" means check the board.</p>
 {CHAINS.map((c) => (
   <section class="sv-g"><header><h3>{c.n}</h3><small class="sv-w">{c.where}</small></header>
     {c.items.map(([n, th, p, sp, tags, why]) => (

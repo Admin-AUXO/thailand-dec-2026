@@ -75,7 +75,7 @@ export function buildPlan(date: string, rows: Row[], solo = false): Blk[] {
     out.push(blk);
     if (next != null) {
       const free = next - blk.e;
-      if (free >= 15) out.push({ id: `${key}-${i}b`, s: blk.e, e: next, k: free > 60 ? 'free' : 'buf', t: free > 60 ? 'Free time' : k === 'travel' ? 'Buffer after the move' : 'Buffer', n: free > 60 ? 'Nothing planned. Rest, wander, or pick an option from the next block.' : 'Room for delays, a toilet stop or a cold drink.', u: '' });
+      if (free >= 15) out.push({ id: `${key}-${i}b`, s: blk.e, e: next, k: free > 60 ? 'free' : 'buf', t: free > 60 ? 'Free time' : k === 'travel' ? 'Buffer after the move' : 'Buffer', n: free > 60 ? 'Nothing planned. Rest, wander or pick an option from the next block.' : 'Room for delays, a toilet stop or a cold drink.', u: '' });
     }
   });
   return out;

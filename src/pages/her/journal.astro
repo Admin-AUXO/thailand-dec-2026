@@ -3,13 +3,13 @@ import App from '../../layouts/App.astro';
 import { days, dash, quest } from '../../lib/her';
 import { UI } from '../../lib/soft';
 import { stamp } from '../../lib/stamp';
-const moods = [['love', 'heart', 'Loved it'], ['great', 'laugh', 'Great'], ['good', 'smile', 'Good'], ['calm', 'meh', 'So-so'], ['magic', 'sparkles', 'Magic']];
+const moods = [['love', 'heart', 'Loved it'], ['great', 'laugh', 'Great'], ['good', 'smile', 'Good'], ['calm', 'meh', 'So-so'], ['magic', 'sparkles', 'Special']];
 ---
 <App site="her" title="Journal" tab="more" page="journal" data={dash}>
   <div id="journal">
     <section class="jcover">
       <h2>My Thailand passport</h2>
-      <p>Finish half of a day's quests, or choose a mood and write one line, to ink its stamp.</p>
+      <p>Complete half of a day's quests, or log a mood and one line, to stamp that day.</p>
       <div class="jp"><b><span id="j-n">0</span> of {days.length} stamps</b><div class="bar"><i id="j-bar" style="width:0"></i></div></div>
     </section>
     <h2 class="lk-h">Letters</h2>

@@ -272,10 +272,10 @@
   (function fun() {
     var host = $('#fun');
     if (!host || TD.site !== 'her') return;
-    var SHOTS = ['the view from our window', 'your favourite food of the day', 'us in a mirror', 'something pink', 'a sign you can not read', 'your feet somewhere new', 'the sky right now', 'a stranger\u2019s smile (ask first)'];
+    var SHOTS = ['the view from our window', 'your favourite food of the day', 'us in a mirror', 'something you cannot get at home', 'a sign you can not read', 'your feet somewhere new', 'the sky right now', 'a stranger\u2019s smile (ask first)'];
     function draw() {
       var n = K.bkk(), h = Math.floor(n.mins / 60), i = +n.date.slice(8);
-      var hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      var hi = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
       var w = P.words && P.words.length ? P.words[i % P.words.length] : null;
       var f = window.TDplanFun && window.TDplanFun(), cd = '';
       if (f) {
@@ -284,7 +284,7 @@
       }
       var done = Object.keys(S.st).filter(function (k) { return /^q-/.test(k) && S.get(k) === 1; }).length;
       var recap = n.date >= '2026-12-11' ? '<div class="fn-rc"><b>Our trip</b><span>' + done + ' quests done · 7 days · Chinatown, the River Kwai, Erawan and Bangkok</span><a class="btn sm" href="' + TD.root + 'journal/">Read our memory jar</a></div>' : '';
-      host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + '</b><span>' + (n.date < '2026-12-05' ? Math.ceil((Date.parse('2026-12-05') - Date.parse(n.date)) / 864e5) + ' sleeps until Bangkok' : 'Have the best day') + '</span></div>' + cd +
+      host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + '</b><span>' + (n.date < '2026-12-05' ? Math.ceil((Date.parse('2026-12-05') - Date.parse(n.date)) / 864e5) + ' sleeps until Bangkok' : 'Slow day, good day') + '</span></div>' + cd +
         (w ? '<button type="button" class="fn-w" data-show="' + esc(w.thai) + '" data-e="' + esc(w.en) + '"><small>Thai word of the day</small><b>' + esc(w.en) + '</b><span>' + esc(w.pron) + ' \u00b7 ' + esc(w.thai) + '</span></button>' : '') +
         '<div class="fn-m"><small>How are you feeling?</small><div><button type="button" data-mood="food">Hungry</button><button type="button" data-mood="drink">Thirsty</button><button type="button" data-mood="chill">Tired</button><button type="button" data-mood="food,drink,chill">\Surprise me</button></div></div>' +
         '<a class="fn-p" href="' + TD.root + 'photos/"><small>Today\u2019s photo</small><b>' + esc(SHOTS[i % SHOTS.length].replace(/^./, function (c) { return c.toUpperCase(); })) + '</b></a>' +

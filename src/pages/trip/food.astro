@@ -7,7 +7,7 @@ import { pick } from '../../lib/data';
 <App site="trip" title="Food" tab="more" leg="verm" page="food">
   <FoodGuide site="trip" />
   <div class="sec"><h2>More places: international food, bakeries and bars</h2></div>
-  <p class="sub">By base. Tap a chip to filter, tap Maps to open the place. Ratings marked check are unconfirmed.</p>
+  <p class="sub">By base. Tap a chip to filter and Maps to open a place. (check) means confirm on the day.</p>
   <MorePlaces site="trip" />
   <div class="md" set:html={pick('pins-and-stops.md', /^Kanchanaburi: food, drinks and 7-Eleven/)} />
   <div class="md" set:html={pick('pins-and-stops.md', /^Food on the way/)} />
