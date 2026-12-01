@@ -158,7 +158,7 @@
     el.innerHTML = '<div class="pl-cols">' + P.days.map(function (d, i) {
       var x = st[i];
       return '<button type="button" data-jump="' + i + '" class="' + (d.date === td ? 'on' : d.date < td ? 'past' : '') + '" aria-label="' + esc(d.label) + '"><span class="pl-col" style="height:' + Math.round(x.tot / max * 100) + '%">' + ORD.filter(function (k) { return x.mix[k]; }).map(function (k) { return '<i class="k-' + k + '" style="flex:' + x.mix[k] + '"></i>'; }).join('') + '</span><small>' + esc(d.label.split(' ')[1]) + '</small></button>';
-    }).join('') + '</div><p>' + P.days.length + ' days \u00b7 lightest ' + esc(lightest.label) + '</p><p>Taller bar, fuller day</p>';
+    }).join('') + '</div><p>' + P.days.length + ' days \u00b7 lightest ' + esc(lightest.label) + '</p>';
     nav.parentNode.insertBefore(el, nav);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-jump]'); if (b) { var a = $$('a', nav)[+b.dataset.jump]; if (a) a.click(); } });
   })();
