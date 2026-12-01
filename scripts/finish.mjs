@@ -9,8 +9,8 @@ const dist = join(root, 'dist');
 const base = (process.env.BASE_PATH || '').replace(/\/$/, '');
 
 const SITES = {
-  her: { pass: 'HER_PASSPHRASE', salt: 'HER_SALT', color: '#BE185D', secondary: '#F9A8D4', name: 'Her Thailand', title: 'Thailand · private' },
-  trip: { pass: 'TRIP_PASSPHRASE', salt: 'TRIP_SALT', color: '#C2410C', secondary: '#FDBA74', name: 'Trip', title: 'Thailand trip · private' }
+  her: { pass: 'HER_PASSPHRASE', salt: 'HER_SALT', color: '#2F6F73', secondary: '#8CC7C4', name: 'Her Thailand', title: 'Thailand · private' },
+  trip: { pass: 'TRIP_PASSPHRASE', salt: 'TRIP_SALT', color: '#35577D', secondary: '#9DB8D8', name: 'Trip', title: 'Thailand trip · private' }
 };
 
 const pnr = JSON.parse(readFileSync(join(root, 'data', 'trip.json'), 'utf8')).pnr.replace(/^PNR\s*/, '').trim();

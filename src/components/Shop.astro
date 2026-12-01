@@ -3,9 +3,12 @@ import { SHOP_INTRO, SHOP_STOPS, SHOP_BUYS, SHOP_RULES, SHOP_SKIP } from '../lib
 import { GM } from '../lib/data';
 interface Props { site: 'her' | 'trip' }
 const { site } = Astro.props;
-const stops = SHOP_STOPS.filter((s) => site === 'trip' || s.who === 'both');
+const bad = /cannabis|weed|dispensar|prescription|smok|vape|cigar/i;
+const ok = (x: unknown) => site === 'trip' || !bad.test(JSON.stringify(x));
+const rules = SHOP_RULES.filter(ok), buys = SHOP_BUYS.filter(ok), skip = SHOP_SKIP.filter(ok);
+const stops = SHOP_STOPS.filter(ok).filter((s) => site === 'trip' || s.who === 'both');
 const TAGS: Record<string, string> = { gift: 'Gifts', skin: 'Skin and care', food: 'Food', home: 'Home', wear: 'Wear' };
-const tags = Object.keys(TAGS).filter((t) => SHOP_BUYS.some((b) => b.tag === t));
+const tags = Object.keys(TAGS).filter((t) => buys.some((b) => b.tag === t));
 const KIND: Record<string, string> = { market: 'Market', mall: 'Mall', store: 'Shop', chain: 'Chain' };
 ---
 <div class="shp">
@@ -32,7 +35,7 @@ const KIND: Record<string, string> = { market: 'Market', mall: 'Mall', store: 'S
     {tags.map((t) => <button type="button" data-tg={t} aria-pressed="false">{TAGS[t]}</button>)}
   </div>
   <div class="shp-by">
-    {SHOP_BUYS.map((b) => (
+    {buys.map((b) => (
       <article data-t={b.tag}>
         <header><b>{b.item}</b><span>{b.price}</span></header>
         <p>{b.why}</p>
@@ -42,10 +45,10 @@ const KIND: Record<string, string> = { market: 'Market', mall: 'Mall', store: 'S
   </div>
   <h2 class="shp-h">Good to know</h2>
   <div class="shp-r">
-    {SHOP_RULES.map((r) => <details><summary>{r.h}</summary><p>{r.t}</p></details>)}
+    {rules.map((r) => <details><summary>{r.h}</summary><p>{r.t}</p></details>)}
   </div>
   <h2 class="shp-h">Skip</h2>
-  <ul class="shp-sk">{SHOP_SKIP.map((s) => <li>{s}</li>)}</ul>
+  <ul class="shp-sk">{skip.map((s) => <li>{s}</li>)}</ul>
 </div>
 <script is:inline>
   (function () {
