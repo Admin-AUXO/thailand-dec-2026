@@ -4,8 +4,8 @@
   var $ = K.$, $$ = K.$$, esc = K.esc;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var BASE = { bkk: ['Bangkok', 13.74, 100.5], kan: ['Kanchanaburi', 14.02, 99.53], era: ['Erawan', 14.35, 99.18], pat: ['Pattaya', 12.91, 100.87] };
-  function baseOf(date) { var d = +date.slice(8); return date.slice(0, 7) !== '2026-12' ? 'bkk' : d === 6 ? 'kan' : d === 7 || d === 8 ? 'era' : d === 9 || d === 10 ? 'pat' : 'bkk'; }
+  var BASE = { bkk: ['Bangkok', 13.74, 100.5], kan: ['Kanchanaburi', 14.02, 99.53], era: ['Erawan', 14.35, 99.18] };
+  function baseOf(date) { var d = +date.slice(8); return date.slice(0, 7) !== '2026-12' ? 'bkk' : d === 6 ? 'kan' : d === 7 || d === 8 ? 'era' : 'bkk'; }
   function kind(c) { return c <= 1 ? ['sun', 'Clear'] : c <= 2 ? ['partly', 'Some cloud'] : c <= 3 ? ['cloud', 'Cloudy'] : c <= 48 ? ['cloud', 'Mist'] : c >= 95 ? ['storm', 'Thunderstorm'] : ['rain', c <= 57 ? 'Drizzle' : c >= 80 ? 'Showers' : 'Rain']; }
   function air(p) { return p <= 12 ? 'Clean air' : p <= 35 ? 'Fair air' : p <= 55 ? 'Hazy, mask if sensitive' : 'Bad haze, wear a KN95'; }
   function cacheOf(b) { return K.J('td26.wx.' + b, null); }

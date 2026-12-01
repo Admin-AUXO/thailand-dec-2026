@@ -415,3 +415,10 @@ h1,h2,h3,.fw,.stamp text{font-variant-numeric:lining-nums}
 .fd{display:grid;grid-template-columns:1fr auto;gap:0 10px;width:100%;text-align:left;border:0;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:12px 14px;margin:8px 0;font:inherit;color:var(--ink);min-height:60px}.fd b{font-weight:650;grid-column:1}.fd span{grid-column:1;color:var(--mute);font-size:.92rem;line-height:1.4}.fd em{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-style:normal;font-size:.86rem;color:var(--t);font-weight:600;max-width:110px;line-height:1.3}.fd em i{display:block;color:var(--ac);font-weight:500}.in .fd{box-shadow:none;background:var(--soft)}
 #show-t{white-space:pre-line}.ov .big .t{max-height:56vh;overflow:auto}
 .kv{grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:10px 16px}
+.mp-r{position:absolute;opacity:0;pointer-events:none}.mp-c label{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;background:var(--soft);color:var(--ink);font-weight:600;font-size:.9rem;cursor:pointer}
+.mp:has(#mp-all:checked) label[for=mp-all],.mp:has(#mp-eat:checked) label[for=mp-eat],.mp:has(#mp-bake:checked) label[for=mp-bake],.mp:has(#mp-bar:checked) label[for=mp-bar]{background:var(--ac);color:var(--on)}
+.mp:has(#mp-eat:checked) .mp-i:not([data-k=eat]),.mp:has(#mp-bake:checked) .mp-i:not([data-k=bake]),.mp:has(#mp-bar:checked) .mp-i:not([data-k=bar]){display:none}
+.mp:has(#mp-eat:checked) details:not(:has([data-k=eat])),.mp:has(#mp-bake:checked) details:not(:has([data-k=bake])),.mp:has(#mp-bar:checked) details:not(:has([data-k=bar])){display:none}
+.mp:has(.mp-r:focus-visible) .mp-c{outline:2px solid var(--ac);outline-offset:2px;border-radius:12px}
+.mp-h{margin:14px 0 2px;color:var(--legt);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
+.mp .tl{align-items:center}.mp .tl .btn{align-self:center;min-width:64px}.mp summary small{margin-left:2px}

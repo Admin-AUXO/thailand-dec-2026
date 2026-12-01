@@ -75,7 +75,9 @@ PINS = {r["Name"]: r for r in pin_table()}
 
 def pin_url(name):
     p = PINS.get(name)
-    return f'{GM}{p["Latitude"]},{p["Longitude"]}' if p else GM + quote_plus(name + " Thailand")
+    if p and p.get("Latitude"):
+        return f'{GM}{p["Latitude"]},{p["Longitude"]}'
+    return GM + quote_plus(p["Query"] if p else name + " Thailand")
 
 
 def resolve(u):
@@ -368,7 +370,7 @@ def build_poses():
         else:
             cr = "Web photo, personal use only"
         add_img("pose-" + k, SRC / "_build-poses" / p, cr)
-    leg_of = {"Bangkok": "verm", "Kanchanaburi": "teal", "Erawan": "green", "Pattaya": "blue", "Solo": "plum"}
+    leg_of = {"Bangkok": "verm", "Kanchanaburi": "teal", "Erawan": "green", "Lat Krabang": "blue", "Solo": "plum"}
     cards = []
     for c in D.CARDS:
         cards.append({"n": c["n"], "leg": leg_of.get(c["leg"], "slate"), "day": c["day"], "when": c["when"], "stand": c["stand"], "phone": c["phone"],
@@ -453,7 +455,7 @@ def build_trip():
         "sos": [list(s) for s in cs.SOS],
         "pharm": [list(p) for p in cs.PHARM],
         "sun": cs.SUN,
-        "pins": [{"name": r["Name"], "lat": r["Latitude"], "lon": r["Longitude"], "layer": r["Layer"], "day": r["Day"], "note": r["Note"], "url": pin_url(r["Name"])} for r in PINS.values()],
+        "pins": [{"name": r["Name"], "layer": r["Layer"], "day": r["Day"], "note": r["Note"], "url": pin_url(r["Name"])} for r in PINS.values()],
     }
 
 
@@ -498,7 +500,7 @@ def main():
     wr("trip-phrases.json", gp + gd)
     wr("poses.json", poses)
     wr("images.json", IMGS)
-    for f in ["itinerary-4-16-dec.md", "pins-and-stops.md", "costs.md", "care-one-pager.md", "her-tips.md"]:
+    for f in ["itinerary-4-16-dec.md", "pins-and-stops.md", "costs.md", "care-one-pager.md"]:
         shutil.copy(SRC / f, OUT / "md" / f)
     shutil.copy(SRC / "solo" / "solo-10-16-dec.md", OUT / "md" / "solo-10-16-dec.md")
     wr("care.json", rd(SRC / "care-now.json"))

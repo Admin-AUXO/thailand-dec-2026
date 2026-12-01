@@ -57,13 +57,9 @@ const SEARCH: Record<string, string> = {
   'Si Sawat Hospital': 'Si Sawat Hospital Kanchanaburi',
   'Yadee Pharmacy': 'Yadee Pharmacy Kanchanaburi',
   'Suthat Pharmacy': 'Suthat Pharmacy Kanchanaburi',
-  'Central Pattaya': 'Central Pattaya',
-  'Royal Garden Plaza': 'Royal Garden Plaza Pattaya',
-  'Pattaya Night Bazaar': 'Pattaya Night Bazaar',
-  'Jomtien Night Market': 'Jomtien Night Market',
-  'Thepprasit Night Market': 'Thepprasit Night Market',
-  'Pratumnak Big Buddha': 'Big Buddha Pattaya',
-  'Big Buddha': 'Big Buddha Pattaya',
+  'Train Night Market': 'Srinakarin Train Night Market',
+  'Mega Bangna': 'Mega Bangna',
+  'Varvana': 'Varvana Cafe Bar Lat Krabang',
   'Jim Thompson': 'Jim Thompson Bangkok',
   'Benjakitti': 'Benjakitti Forest Park',
   'Stash BKK': 'Stash BKK On Nut',
@@ -126,6 +122,7 @@ export function autolink(html: string): string {
     })
     .join('');
   return emphasise(out)
+    .replace(/(<div class="tm"><b class="n">[^<]*?)⁠–⁠/g, '$1–<wbr>')
     .replace(/<(h2|summary)([^>]*)>\d+\.\s+/g, '<$1$2>')
     .replace(/>\s*\d{1,2}\.\d{3,}, ?\d{2,3}\.\d{3,}\s*<\/a>/g, '>Open in Maps</a>');
 }

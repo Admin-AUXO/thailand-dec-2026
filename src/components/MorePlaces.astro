@@ -1,0 +1,42 @@
+---
+import { bases, desserts } from '../lib/moreplaces';
+const { site } = Astro.props;
+const her = site === 'her';
+const KIND = [['eat', her ? 'Beyond Thai food' : 'Eat'], ['bake', her ? 'Sweet stops' : 'Bakery & dessert'], ['bar', her ? 'Evening drinks' : 'Bars']];
+const groups = (her ? bases.filter((b) => b.n >= 2 && b.n <= 5) : bases).map((b) => ({
+  b,
+  parts: her ? KIND.map((k) => ({ h: k[1], ps: b.places.filter((p) => p.k === k[0]) })).filter((x) => x.ps.length) : [{ h: '', ps: b.places }]
+}));
+---
+<div class="mp">
+  {her ? null : <>
+    <input class="mp-r" type="radio" name="mp" id="mp-all" checked /><input class="mp-r" type="radio" name="mp" id="mp-eat" /><input class="mp-r" type="radio" name="mp" id="mp-bake" /><input class="mp-r" type="radio" name="mp" id="mp-bar" />
+    <div class="chips mp-c"><label for="mp-all">All</label>{KIND.map((k) => <label for={`mp-${k[0]}`}>{k[1]}</label>)}</div>
+  </>}
+  {groups.map((g) => (
+    <details class="fold l-teal" open>
+      <summary>{g.b.title} <small style="color:var(--mute);font-weight:500">{g.b.when ? '· ' + g.b.when : ''}</small></summary>
+      <div class="in">
+        {g.parts.map((part) => (
+          <>
+            {part.h ? <h3 class="mp-h">{part.h}</h3> : null}
+            {part.ps.map((p) => (
+              <div class="tl mp-i" data-k={p.k} style="grid-template-columns:1fr auto">
+                <div>{p.name ? <div class="what" set:html={p.name} /> : null}<div class="note" set:html={p.rest} /></div>
+                {p.url ? <a class="btn sm" href={p.url} target="_blank" rel="noopener">Maps</a> : null}
+              </div>
+            ))}
+          </>
+        ))}
+      </div>
+    </details>
+  ))}
+  <details class="fold l-rose mp-d" open>
+    <summary>Desserts to try</summary>
+    <div class="in">
+      {desserts.map((r) => (
+        <div class="tl mp-i" data-k="bake" style="grid-template-columns:1fr"><div><div class="what" set:html={r[0]} /><div class="note"><span set:html={r[1]} /> · <b set:html={r[2]} /> · <span set:html={r[3]} /></div></div></div>
+      ))}
+    </div>
+  </details>
+</div>

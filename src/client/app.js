@@ -375,7 +375,7 @@
     var RULES = [
       [/first tuk-tuk/i, function (c) { return c.has(/tuk-tuk through the dawn/i); }],
       [/sunrise club/i, function (c) { return c.n([/tuk-tuk through the dawn/i, /sunrise on the river kwai/i, /monk on the dawn/i]) >= 2; }],
-      [/temple runner/i, function (c) { return c.n([/all 344 steps/i, /khao pun cave/i, /tier 7/i, /big buddha/i]) >= 3; }],
+      [/temple runner/i, function (c) { return c.n([/all 344 steps/i, /khao pun cave/i, /tier 7/i]) >= 3; }],
       [/waterfall wizard/i, function (c) { return c.n([/tier 7/i, /fish nibble/i, /turquoise pool/i]) >= 3; }],
       [/river soul/i, function (c) { return c.n([/kayak/i, /stars/i]) >= 2; }],
       [/golden hour/i, function (c) { return c.cnt(/watch the sunset/i) >= 3; }],

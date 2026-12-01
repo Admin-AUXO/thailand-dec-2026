@@ -2,6 +2,7 @@
 import App from '../../layouts/App.astro';
 import FoodGuide from '../../components/FoodGuide.astro';
 import Blocks from '../../components/Blocks.astro';
+import MorePlaces from '../../components/MorePlaces.astro';
 import { her } from '../../lib/data';
 const ew = her.blocks.eatwell;
 const cut = ew.findIndex((b: any) => /pharmac/i.test(b.title || ''));
@@ -9,6 +10,9 @@ const eatWell = cut >= 0 ? ew.slice(0, cut) : ew;
 ---
 <App site="her" title="Food" tab="" leg="verm" page="eat">
   <FoodGuide site="her" />
+  <div class="sec"><h2>Beyond Thai food, sweet stops and evening drinks</h2></div>
+  <p class="sub">By place, in the order of your days. Tap Maps to open the place. Ratings marked check are unconfirmed.</p>
+  <MorePlaces site="her" />
   <div class="sec"><h2>From your guide</h2></div>
   <Blocks blocks={her.blocks.eat} leg="verm" />
   <div class="sec"><h2>Eating well on the road</h2></div>

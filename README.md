@@ -29,6 +29,8 @@ npm run data
 git add data.enc && git commit -m "Refresh trip data" && git push
 ```
 
+Pins with an empty `Latitude` in `_build-trip/data/extra-pins.json` use their `Query` text as a Google Maps search. The "More places" lists on both sites (`src/components/MorePlaces.astro`, parsed by `src/lib/moreplaces.ts`) come from the `## More places` section of `pins-and-stops.md`: bold lines inside a base set the group (Eat, Bakery and dessert, Bars), and his site filters them with chips while her site shows Beyond Thai food, Sweet stops and Evening drinks for her bases only, skipping anything cannabis-related.
+
 Long timeline titles are split in the export: a short bold title and the detail on the grey note line (`split_what` in `export-data.py`).
 
 Her badges unlock by rules in `src/client/app.js` (`RULES`) matched on the badge name; a badge with no rule is a manual tick. The quest cards, points, tiers and packing items come straight from `make.py`.
