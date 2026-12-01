@@ -484,6 +484,7 @@ def main():
         g2["tiles"] = [t for t in g["tiles"] if not BAD.search(json.dumps(t, ensure_ascii=False))]
         if BAD.search(g2["tip"]):
             g2["tip"] = ""
+        g2["cards"] = [dict(c, pron="khop khun ka", polite=False) if c.get("en") == "Thank you" and not c.get("show") else c for c in g2["cards"]]
         g2["title"] = g2["title"].replace(" and weed shops", "")
         her_ph.append(g2)
     assert not BAD.search(json.dumps([[g["title"], g["tip"], [list(c.values()) for c in g["cards"]], g["tiles"]] for g in her_ph], ensure_ascii=False)), "her phrases hold private content"

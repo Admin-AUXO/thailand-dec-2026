@@ -14,7 +14,7 @@ const names = { verm: 'Bangkok 4–6', teal: 'Kanchanaburi', green: '3199 + Eraw
   {trip.days.map((d: any) => (
     <section class={`day l-${d.leg}`} id={d.id} data-date={d.date} data-leg={d.leg}>
       {(() => { const c = cover(d.date); return c ? <figure class="dcov" style={c.ar}><img src={c.src} alt={c.alt} width={c.w} height={c.h} style={c.st} loading="lazy" decoding="async" /><figcaption><small>{new Date(d.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</small><b>{d.title.charAt(0).toUpperCase() + d.title.slice(1)}</b></figcaption></figure> : null; })()}
-      <header><h2>{d.label}</h2><span>{d.title}</span></header>
+      <header><h2>{d.label}</h2><span>{d.title.charAt(0).toUpperCase() + d.title.slice(1)}</span></header>
       <div class="body">
         {d.intro ? <div class="md" set:html={md(d.intro)} /> : null}
         {dayRows(d).map((r: any) => (

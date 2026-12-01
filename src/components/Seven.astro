@@ -14,7 +14,7 @@ const SP = ['', '·', '··', '···'];
 <p class="sub">Tap <b>×</b> each time you try something; it counts up and syncs. Double-tap to take one off. <b>H</b> good on a hot riding day · <b>S</b> good when the stomach is off · dots = spice. Prices in baht, 2025–26.</p>
 {SEVEN.map((g) => { const f = fig(g.img, g.g); return (
   <section class="sv-g">
-    <header>{f ? <img src={f.src} alt="" width={f.w} height={f.h} loading="lazy" decoding="async" /> : null}<h3>{g.g}</h3></header>
+    <header>{f ? <img src={f.src} alt={g.g} width={f.w} height={f.h} loading="lazy" decoding="async" /> : null}<h3>{g.g}</h3></header>
     {g.rows.map(([n, th, p, tags, sp, why, hs]) => (
       <div class="sv-r"><div><b>{n}</b><span class="th">{th}</span><small>{why}{tags ? ' · ' + tags : ''}</small></div><div class="sv-m"><span>฿{p}</span><Fragment set:html={tb(n)} /><em>{hs.split('').map((x) => <i class={`sv-${x}`}>{x}</i>)}{sp ? <i class="sv-sp" title="spice">{SP[sp]}</i> : null}</em></div></div>
     ))}
@@ -50,7 +50,7 @@ const SP = ['', '·', '··', '···'];
       var kinds = 0, total = 0;
       all.forEach(function (b) { var c = n(b.dataset.try); b.querySelector('span').textContent = c; b.classList.toggle('on', c > 0); if (c) { kinds++; total += c; } });
       var sum = document.getElementById('tr-sum'), max = all.length;
-      if (sum) sum.innerHTML = '<div><b>' + kinds + '</b><small>of ' + max + ' tried</small></div><div><b>' + total + '</b><small>tastings</small></div><div class="tr-bar"><i style="width:' + Math.round(kinds / Math.max(1, max) * 100) + '%"></i></div>';
+      if (sum) sum.innerHTML = '<div><b>' + kinds + '</b><small>of ' + max + ' tried</small></div><div><b>' + total + '</b><small>tastings</small></div>' + (kinds ? '<div class="tr-bar"><i style="width:' + Math.round(kinds / Math.max(1, max) * 100) + '%"></i></div>' : '<p class="tr-hint">Start with a toastie and a Thai iced tea, then tap ×</p>');
     }
     var last = {};
     document.addEventListener('click', function (e) {

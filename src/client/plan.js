@@ -121,9 +121,9 @@
       '<div class="pl-bar">' + order.map(function (k) { return '<i class="k-' + k + '" style="flex:' + mix[k] + '" title="' + LAB[k] + '"></i>'; }).join('') + '</div>' +
       '<div class="pl-key">' + order.map(function (k) { return '<span class="k-' + k + '"><i></i>' + LAB[k] + ' ' + dur(mix[k]) + '</span>'; }).join('') + '</div></div>' : '';
     var tight = [];
-    for (var ti = 1; ti < list.length; ti++) { var A = list[ti - 1], B = list[ti]; if (A.k !== 'buf' && A.k !== 'free' && B.k !== 'buf' && B.k !== 'free' && B.s - A.e < 15 && (A.k === 'travel' || B.k === 'travel' || B.fix)) tight.push(A.t.split(/[:(]/)[0].slice(0, 28) + ' \u2192 ' + B.t.split(/[:(]/)[0].slice(0, 28)); }
+    for (var ti = 1; ti < list.length; ti++) { var A = list[ti - 1], B = list[ti]; if (A.k !== 'buf' && A.k !== 'free' && B.k !== 'buf' && B.k !== 'free' && B.s - A.e < 15 && (A.k === 'travel' || B.k === 'travel' || B.fix)) tight.push(A.t.split(/[:(]/)[0].split(' / ')[0].trim() + ' \u2192 ' + B.t.split(/[:(]/)[0].split(' / ')[0].trim()); }
     var tl = tight.length ? '<p class="pl-tight"><b>' + tight.length + ' tight link' + (tight.length > 1 ? 's' : '') + '</b> ' + esc(tight.slice(0, 2).join(' \u00b7 ')) + '</p>' : '<p class="pl-tight ok"><b>No tight links</b> every move has a buffer</p>';
-    host.innerHTML = sum + tl + lt + (sh.warn ? '<p class="pl-warn">' + esc(sh.warn) + '</p>' : '') + '<div class="pl-g" style="height:' + (y + 8).toFixed(0) + 'px"><div class="pl-rail">' + marks + '</div>' + html + nl + '</div>';
+    host.innerHTML = (sum ? sum.replace(/<\/div>$/, tl + '</div>') : tl) + lt + (sh.warn ? '<p class="pl-warn">' + esc(sh.warn) + '</p>' : '') + '<div class="pl-g" style="height:' + (y + 8).toFixed(0) + 'px"><div class="pl-rail">' + marks + '</div>' + html + nl + '</div>';
   }
   function dayOf(date) { return P.days.filter(function (d) { return d.date === date; })[0]; }
   document.addEventListener('click', function (e) {
@@ -158,7 +158,7 @@
     el.innerHTML = '<div class="pl-cols">' + P.days.map(function (d, i) {
       var x = st[i];
       return '<button type="button" data-jump="' + i + '" class="' + (d.date === td ? 'on' : d.date < td ? 'past' : '') + '" aria-label="' + esc(d.label) + '"><span class="pl-col" style="height:' + Math.round(x.tot / max * 100) + '%">' + ORD.filter(function (k) { return x.mix[k]; }).map(function (k) { return '<i class="k-' + k + '" style="flex:' + x.mix[k] + '"></i>'; }).join('') + '</span><small>' + esc(d.label.split(' ')[1]) + '</small></button>';
-    }).join('') + '</div><p>' + P.days.length + ' days \u00b7 lightest ' + esc(lightest.label) + ' \u00b7 bar height = hours planned</p>';
+    }).join('') + '</div><p>' + P.days.length + ' days \u00b7 lightest ' + esc(lightest.label) + '</p><p>Taller bar, fuller day</p>';
     nav.parentNode.insertBefore(el, nav);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-jump]'); if (b) { var a = $$('a', nav)[+b.dataset.jump]; if (a) a.click(); } });
   })();
@@ -287,7 +287,7 @@
       host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + '</b><span>' + (n.date < '2026-12-05' ? Math.ceil((Date.parse('2026-12-05') - Date.parse(n.date)) / 864e5) + ' sleeps until Bangkok' : 'Have the best day') + '</span></div>' + cd +
         (w ? '<button type="button" class="fn-w" data-show="' + esc(w.thai) + '" data-e="' + esc(w.en) + '"><small>Thai word of the day</small><b>' + esc(w.en) + '</b><span>' + esc(w.pron) + ' \u00b7 ' + esc(w.thai) + '</span></button>' : '') +
         '<div class="fn-m"><small>How are you feeling?</small><div><button type="button" data-mood="food">Hungry</button><button type="button" data-mood="drink">Thirsty</button><button type="button" data-mood="chill">Tired</button><button type="button" data-mood="food,drink,chill">\Surprise me</button></div></div>' +
-        '<a class="fn-p" href="' + TD.root + 'photos/"><small>Today\u2019s photo</small><b>' + esc(SHOTS[i % SHOTS.length]) + '</b></a>' +
+        '<a class="fn-p" href="' + TD.root + 'photos/"><small>Today\u2019s photo</small><b>' + esc(SHOTS[i % SHOTS.length].replace(/^./, function (c) { return c.toUpperCase(); })) + '</b></a>' +
         '<a class="fn-p" href="' + TD.root + 'journal/"><small>Memory jar</small><b>Drop in one line about today</b></a>' + recap + '</div>';
     }
     host.addEventListener('click', function (e) {

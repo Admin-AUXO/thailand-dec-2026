@@ -1,7 +1,7 @@
 export type Price = [string, string, string, boolean?];
 export const PRICES: { g: string; rows: Price[] }[] = [
   { g: 'Getting around', rows: [
-    ['Grab, airport to Chinatown', '300–550', '+ about ฿75 tolls; ฿500–700 at 16:00–19:00. Pickup Level 1, Gate 4', true],
+    ['Grab, airport to Chinatown', '300–550', '+ about ฿75 tolls; ฿500–700 at 16:00–19:00. Pickup Level 1, Gates 4–7', true],
     ['Metered taxi, airport to city', '350–500', 'Meter + ฿50 airport fee + tolls', true],
     ['Grab, Chinatown to Sai Tai Mai', '250–400', 'Sunday morning, light traffic'],
     ['Grab, Sai Tai Mai to Lat Krabang', '450–750', 'About 45 km; avoid 16:00–19:00'],
@@ -29,8 +29,8 @@ export const PRICES: { g: string; rows: Price[] }[] = [
   ] },
   { g: 'Other', rows: [
     ['Thai massage, 1 hour', '250–450', 'Kanchanaburi ฿200–300'],
-    ['Tourist SIM or eSIM, 15 days', '300–600', 'eSIM 10 GB about $8–12'],
-    ['ATM withdrawal fee', '250', 'Per withdrawal. Choose "without conversion"']
+    ['Tourist SIM or eSIM, 15 days', '299–699', 'eSIM 10 GB about $8–12'],
+    ['ATM withdrawal fee', '220', 'Per withdrawal. Choose "without conversion"']
   ] }
 ];
 
@@ -42,7 +42,7 @@ export const BACKUPS: [string, string, string][] = [
   ['heat', 'Too hot at midday', 'Ride before 11:00 and after 16:00. Put the Railway Centre (air-conditioned) and JEATH at 11:00–13:00, then rest.'],
   ['tummy', 'Upset stomach', 'Rest day: ORS, rice soup (jok), bottled water, no riding. Pharmacy for ORS and charcoal. Hospitals: Paolo Kanchanaburi; Samitivej Srinakarin near Lat Krabang.'],
   ['tired', 'Tired, want a half day', 'Bangkok: flower market and Golden Mount, then rest. Kanchanaburi: the bridge and a café only. Erawan: tiers 1–3 (about 40 min).'],
-  ['market', 'Train Night Market rained off', 'Seacon Square next door for food courts, or a mall dinner. Jodd Fairs Rama 9 if you want a market.'],
+  ['market', 'Train Night Market rained off', 'Seacon Square next door for food courts, or a mall dinner. Jodd Fairs Ratchada, MRT Thailand Cultural Centre, if you want a market.'],
   ['grab', 'The 04:15 Grab does not come', 'Book at 03:45 and ask the hotel to pre-book a car the night before (about ฿350–450). Else a taxi on the main road. The first train is too late.'],
   ['delay', 'Flight delayed', 'Check the airline app the night before. Stay in the terminal, keep receipts, ask for meal vouchers if over 3 hours.']
 ];
