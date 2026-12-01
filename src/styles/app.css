@@ -683,3 +683,4 @@ details[open]>summary::after{content:"\2212"}
 .pl-pass{align-items:center}
 @media(min-width:560px){.cr-dy,.cr-tp{grid-template-columns:1fr}}
 .cr-dy summary span{width:5.4rem;white-space:nowrap}
+.fn-nb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fn-nb a{font-size:.82rem;padding:6px 12px;border-radius:99px;border:1px solid var(--line);color:var(--ac);text-decoration:none;background:var(--card)}

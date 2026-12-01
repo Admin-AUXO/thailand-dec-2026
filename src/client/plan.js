@@ -284,7 +284,7 @@
       }
       host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + '</b><span>' + (n.date < '2026-12-05' ? 'See you on Saturday' : 'Take it slow') + '</span></div>' + cd +
         (w ? '<button type="button" class="fn-w" data-show="' + esc(w.thai) + '" data-e="' + esc(w.en) + '"><small>Thai word of the day</small><b>' + esc(w.en) + '</b><span>' + esc(w.pron) + ' \u00b7 ' + esc(w.thai) + '</span></button>' : '') +
-        '<div class="fn-m"><small>Find nearby</small><div><button type="button" data-mood="food">Food</button><button type="button" data-mood="drink">Drink</button><button type="button" data-mood="chill">Rest</button></div></div></div>';
+        '<div class="fn-m"><small>Find nearby</small><div><button type="button" data-mood="food">Food</button><button type="button" data-mood="drink">Drink</button><button type="button" data-mood="chill">Rest</button></div><nav class="fn-nb"><a href="https://www.google.com/maps/search/7-Eleven/" target="_blank" rel="noopener">7-Eleven</a><a href="https://www.google.com/maps/search/ATM/" target="_blank" rel="noopener">ATM</a><a href="https://www.google.com/maps/search/pharmacy/" target="_blank" rel="noopener">Pharmacy</a><a href="https://www.google.com/maps/search/public+toilet/" target="_blank" rel="noopener">Toilet</a><a href="https://www.google.com/maps/search/coffee/" target="_blank" rel="noopener">Coffee</a></nav></div></div>';
     }
     host.addEventListener('click', function (e) {
       var m = e.target.closest('[data-mood]');
