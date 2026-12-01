@@ -565,3 +565,16 @@ h1,h2,h3,.day>header h2,.pl-bd h3,.pl-c b,.pl-o b,.fn-hi b,.fn-cd b,.fn-w b,.top
 .sv-m{display:flex;flex-direction:column;align-items:flex-end}
 .tr-sum{display:grid;grid-template-columns:auto auto 1fr;gap:16px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--card)}.tr-sum b{display:block;font:500 1.4rem var(--mono)}.tr-sum small{font-size:.72rem;color:var(--mute)}.tr-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.tr-bar i{display:block;height:100%;background:var(--ac)}
 .sv-g header{flex-wrap:wrap}.sv-w{flex-basis:100%;font-size:.76rem;color:var(--mute);margin-top:-6px}
+.pl-rth{margin:18px 0 8px;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.pl-rt{list-style:none;margin:0;padding:0 0 0 18px;position:relative}
+.pl-rt li{position:relative;padding-left:14px}
+.pl-sp{display:flex;justify-content:space-between;align-items:baseline;gap:12px;min-height:26px}
+.pl-sp::before{content:"";position:absolute;left:-23px;top:6px;width:10px;height:10px;border-radius:50%;border:2px solid var(--mute);background:var(--card);box-sizing:border-box}
+.pl-sp b{font-weight:600;font-size:.94rem}.pl-sp small{font-family:var(--mono);font-size:.74rem;color:var(--mute);white-space:nowrap}
+.pl-sp.past::before{background:var(--mute)}.pl-sp.here::before{background:var(--ac);border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 22%,transparent)}.pl-sp.here b{color:var(--ac)}
+.pl-lg{padding-top:2px;padding-bottom:6px}.pl-lg::before{content:"";position:absolute;left:-19px;top:-4px;bottom:-4px;border-left:2px dotted var(--line)}
+.pl-lg.fly::before{border-left-style:dashed}.pl-lg.on::before{border-left:2px solid var(--ac)}
+.pl-lg span{font-family:var(--mono);font-size:.72rem;color:var(--mute)}
+.pl-rtf{margin:10px 0 0;font-family:var(--mono);font-size:.74rem;color:var(--mute)}
+.pl-fig{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.pl-num header{gap:8px;flex-wrap:wrap}

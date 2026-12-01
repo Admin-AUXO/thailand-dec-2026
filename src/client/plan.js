@@ -171,16 +171,16 @@
     var n = K.bkk(), si = n.date < P.days[0].date ? -1 : stopIdx(n.date);
     var km = STOPS.reduce(function (a, x) { return a + (x[4] ? 0 : x[2]); }, 0), fl = STOPS.reduce(function (a, x) { return a + (x[4] ? x[2] : 0); }, 0), done = 0;
     STOPS.forEach(function (x, i) { if (i <= si && !x[4]) done += x[2]; });
-    var route = '<div class="pl-route"><div class="pl-line">' + STOPS.map(function (x, i) {
-      return (i ? '<span class="pl-seg' + (x[4] ? ' fly' : '') + (i <= si ? ' on' : '') + '"><small>' + x[2] + ' km \u00b7 ' + esc(x[3]) + '</small></span>' : '') + '<span class="pl-stop' + (i < si ? ' past' : i === si ? ' here' : '') + '"><i></i><b>' + esc(x[0]) + '</b><small>' + x[1] + ' Dec</small></span>';
-    }).join('') + '</div><p>' + (si < 0 ? km + ' km on the ground' : done + ' of ' + km + ' km on the ground done') + (fl ? ' · ' + fl.toLocaleString('en-GB') + ' km flown' : '') + '</p></div>';
+    var route = '<ol class="pl-rt">' + STOPS.map(function (x, i) {
+      return (i ? '<li class="pl-lg' + (x[4] ? ' fly' : '') + (i <= si ? ' on' : '') + '"><span>' + (x[4] ? 'Flight' : 'Ground') + ' · ' + x[2].toLocaleString('en-GB') + ' km · ' + esc(x[3]) + '</span></li>' : '') + '<li class="pl-sp' + (i < si ? ' past' : i === si ? ' here' : '') + '"><b>' + esc(x[0]) + '</b><small>' + x[1] + ' Dec</small></li>';
+    }).join('') + '</ol><p class="pl-rtf">' + (si < 0 ? km + ' km on the ground' : done + ' of ' + km + ' km on the ground done') + (fl ? ' · ' + fl.toLocaleString('en-GB') + ' km flown' : '') + '</p>';
     var all = P.days.map(stats), tot = 0, buf = 0, nn = 0, op = 0, meals = 0;
     all.forEach(function (x, i) { tot += x.tot; buf += x.mix.buf || 0; nn += x.n; op += x.opts; meals += P.days[i].b.filter(function (b) { return b.k === 'food'; }).length; });
     var di = P.days.findIndex(function (d) { return d.date === n.date; });
     var phase = di >= 0 ? 'Day ' + (di + 1) + ' of ' + P.days.length : n.date < P.days[0].date ? Math.ceil((Date.parse(P.days[0].date) - Date.parse(n.date)) / 864e5) + ' days to go' : 'Trip complete';
     var fig = [[nn, 'planned stops'], [Math.round(tot / 60 / P.days.length * 10) / 10 + ' h', 'active per day'], [Math.round(buf / Math.max(1, tot) * 100) + '%', 'slack built in'], [km + ' km', 'on the ground'], [meals, 'meals planned'], [op, 'blocks with options']];
     var q = P.quotes && P.quotes.length ? P.quotes[(+n.date.slice(8) + +n.date.slice(5, 7)) % P.quotes.length] : null;
-    host.innerHTML = (q ? '<figure class="pl-qt"><blockquote>' + esc(q[0]) + '</blockquote><figcaption>' + esc(q[1]) + '</figcaption></figure>' : '') + '<section class="pl-num"><header><small>Trip in numbers</small><b>' + phase + '</b></header><div class="pl-fig">' + fig.map(function (f) { return '<div><b>' + f[0] + '</b><small>' + f[1] + '</small></div>'; }).join('') + '</div>' + route + '<p class="pl-dry">A trip with room to breathe.</p></section>';
+    host.innerHTML = (q ? '<figure class="pl-qt"><blockquote>' + esc(q[0]) + '</blockquote><figcaption>' + esc(q[1]) + '</figcaption></figure>' : '') + '<section class="pl-num"><header><small>Trip in numbers</small><b>' + phase + '</b></header><div class="pl-fig">' + fig.map(function (f) { return '<div><b>' + f[0] + '</b><small>' + f[1] + '</small></div>'; }).join('') + '</div>' + '<h4 class="pl-rth">Route</h4>' + route + '<p class="pl-dry">A trip with room to breathe.</p></section>';
   }
   var mode = K.ls('td26.plmode') || 'gantt';
   function paint() {
