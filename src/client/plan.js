@@ -82,7 +82,7 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) sheet.hidden = true; });
 
-  var SC = 1.15, MIN = 40;
+  var SC = 1.15, MIN = 48;
   function gantt(day, host) {
     var sh = shifted(day), list = sh.list, now = nowFor(day.date);
     var start = Math.max(6 * 60, Math.floor((list.length ? list[0].s : 360) / 60) * 60), y = 0, html = '', marks = '', pos = [];
@@ -102,7 +102,7 @@
     }
     pos.forEach(function (p) {
       var b = p[0], pk = pickOf(b), past = now != null && b.e <= now, cur = now != null && b.s <= now && now < b.e;
-      html += '<button type="button" class="pl-b k-' + b.k + (past ? ' past' : '') + (cur ? ' cur' : '') + (b.late ? ' late' : '') + (p[2] < 52 ? ' tiny' : '') + '" data-b="' + b.id + '" style="top:' + p[1].toFixed(0) + 'px;height:' + p[2].toFixed(0) + 'px">' +
+      html += '<button type="button" class="pl-b k-' + b.k + (past ? ' past' : '') + (cur ? ' cur' : '') + (b.late ? ' late' : '') + (p[2] < 50 ? ' tiny' : '') + '" data-b="' + b.id + '" style="top:' + p[1].toFixed(0) + 'px;height:' + p[2].toFixed(0) + 'px">' +
         '<span class="pl-t">' + hm(b.s) + '</span><span class="pl-w"><b>' + ICO[b.k] + ' ' + esc(pk || b.t) + '</b>' + (pk ? '<small>Instead of ' + esc(b.t) + '</small>' : b.o ? '<small>' + (b.o.length + 1) + ' options · tap to choose</small>' : b.used ? '<small>' + b.used + ' min used for running late</small>' : '') + '</span>' + (b.fix ? '<em>fixed</em>' : '') + '</button>';
     });
     var nl = '';
