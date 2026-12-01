@@ -163,8 +163,8 @@
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-jump]'); if (b) { var a = $$('a', nav)[+b.dataset.jump]; if (a) a.click(); } });
   })();
   var STOPS = TD.site === 'her' ? [['Heathrow', '4', 0, ''], ['BKK', '5', 9540, 'flight ~11 h 30', 1], ['Chinatown', '5', 30, '45 min car'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Lat Krabang', '9\u201310', 220, '3 h 30 bus + car'], ['BKK', '11', 12, '15 min'], ['Heathrow', '11', 9540, 'flight ~13 h', 1]]
-    : [['Ratchada', '4', 0, ''], ['Chinatown', '5', 9, '25 min'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Lat Krabang', '9\u201310', 220, '3 h 30'], ['Ramkhamhaeng', '11\u201316', 25, 'ARL']];
-  function stopIdx(date) { var d = +date.slice(8), r = -1; STOPS.forEach(function (x, i) { if (d >= +x[1].split(/\D/)[0] && !(TD.site === 'her' && i === STOPS.length - 1 && d < 12)) r = i; }); return r; }
+    : [['Chennai', '4', 0, ''], ['BKK', '4', 2230, 'TG360 3 h 25', 1], ['Ratchada', '4', 30, '40 min car'], ['Chinatown', '5', 9, '25 min'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Lat Krabang', '9\u201310', 220, '3 h 30'], ['Ramkhamhaeng', '11\u201316', 25, 'ARL'], ['BKK', '16', 20, 'ARL 30 min'], ['Chennai', '16', 2230, 'TG359 3 h 35', 1]];
+  function stopIdx(date) { var d = +date.slice(8), r = -1; STOPS.forEach(function (x, i) { if (d >= +x[1].split(/\D/)[0] && !(i >= STOPS.length - 2 && d < (TD.site === 'her' ? 12 : 17) && i === STOPS.length - 1)) r = i; }); return r; }
   function extras() {
     var host = $('#trip-x');
     if (!host) return;
@@ -220,7 +220,8 @@
     var n = K.bkk(), day = dayOf(n.date);
     if (!day) {
       var first = P.days[0];
-      host.innerHTML = n.date < first.date ? '<div class="pl-nn"><div class="pl-c k-act"><small>First up</small><b>' + esc(first.label) + ' · ' + hm(first.b[0].s) + '</b><span>' + esc(first.b[0].t) + '</span></div></div>' : '';
+      var dd = Math.ceil((Date.parse(first.date) - Date.parse(n.date)) / 864e5);
+      host.innerHTML = n.date < first.date ? '<div class="pl-pass"><div><small>' + (TD.site === 'her' ? 'Heathrow to Bangkok' : 'TG360 · MAA 16:35 to BKK 21:30') + '</small><b>' + dd + (dd === 1 ? ' day' : ' days') + '</b></div><div class="pl-stat">' + esc(first.label) + '</div><p>Then ' + esc(first.b[0].t) + ' at ' + hm(first.b[0].s) + '. The checklist below is what is left.</p></div>' : '';
       return;
     }
     var list = shifted(day).list.filter(function (b) { return b.k !== 'buf' && b.k !== 'free'; });
@@ -232,7 +233,7 @@
     var prog = Math.max(0, Math.min(100, Math.round((n.mins - list[0].s) / Math.max(1, list[list.length - 1].e - list[0].s) * 100)));
     var pass = '<div class="pl-pass"><div><small>' + esc(day.label) + '</small><b>' + hm(n.mins) + '</b></div><div class="pl-stat ' + (shf ? 'late' : 'ok') + '">' + (shf ? '+' + shf + ' min' : 'On plan') + '</div>' + (fx ? '<p>Next fixed: <b>' + esc(fx.t.split(/[:(]/)[0].slice(0, 40)) + '</b> ' + hm(fx.s) + '</p>' : '') + '<span class="pl-prog"><i style="width:' + prog + '%"></i></span></div>';
     if (!cards.length) { host.innerHTML = '<div class="pl-nn"><div class="pl-c k-sleep"><small>Done for today</small><b>Rest well</b><span>Tomorrow starts on the Days tab.</span></div></div>'; return; }
-    host.innerHTML = pass + '<div class="pl-nn">' + cards.map(function (c) {
+    host.innerHTML = pass + '<div class="pl-nn' + (TD.site === 'trip' ? ' pl-row' : '') + '">' + cards.map(function (c) {
       var b = c[1], gap = b.s - n.mins, hint = '';
       if (c[0] !== 'Now') hint = gap < 60 ? 'in ' + gap + ' min' : 'at ' + hm(b.s);
       if (c[0] !== 'Now' && b.k === 'travel') hint = 'Leave by ' + hm(b.s - (b.fix ? 15 : 5));

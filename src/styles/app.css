@@ -541,3 +541,4 @@ h1,h2,h3,.day>header h2,.pl-bd h3,.pl-c b,.pl-o b,.fn-hi b,.fn-cd b,.fn-w b,.top
 .pl-seg.fly::before{border-top-style:dashed}
 .pl-line{min-width:680px}
 .dcov b,.dcov small{font-style:normal}
+#nnt .pl-row .pl-c{min-height:0}
