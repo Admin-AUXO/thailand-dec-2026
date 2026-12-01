@@ -10,7 +10,7 @@ const by = Object.fromEntries(items.map((i: any) => [i[0].replace('/', ''), i]))
 {groups.map((g: any) => (
   <section><h2 class="lk-h">{g[0]}</h2><nav class="hub">
     {g[1].map((k: string) => by[k]).filter(Boolean).map((i: any) => (
-      <a href={`${root}${i[0]}`}><span class="soft"><svg viewBox="0 0 24 24" set:html={IC[i[0].replace('/', '')] || ''}></svg></span><div><b>{i[1]}</b><span>{i[2]}</span></div></a>
+      <a href={`${root}${i[0]}`}><span class="soft"><svg viewBox="0 0 24 24" set:html={IC[i[0].replace('/', '')] || IC.safety || IC.health || IC.tools || ''}></svg></span><div><b>{i[1]}</b><span>{i[2]}</span></div></a>
     ))}
   </nav></section>
 ))}

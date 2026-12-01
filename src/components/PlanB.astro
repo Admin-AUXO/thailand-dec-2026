@@ -1,0 +1,23 @@
+---
+import { PRICES, BACKUPS, QUOTES } from '../lib/extras';
+import { RATE } from '../lib/data';
+const { her = false } = Astro.props;
+const gb = (r: string) => r.split('–').map((x) => '£' + Math.max(1, Math.round(+x.replace(/,/g, '') / RATE))).join('–');
+---
+<p class="sub">Typical 2025–26 prices and what to do when a plan breaks. <span class="pb-ok">✓</span> means checked against a current source; the rest are good estimates.</p>
+<nav class="pb-jump"><a href="#pb-backup">Plan B</a><a href="#pb-prices">Prices</a><a href="#pb-sos">Help</a></nav>
+<h2 class="lk-h" id="pb-backup">If this happens</h2>
+<div class="pb-list">
+  {BACKUPS.map(([k, t, d]) => <details class="pb-b"><summary><b>{t}</b></summary><p>{d}</p></details>)}
+</div>
+<h2 class="lk-h" id="pb-prices">What things cost</h2>
+{PRICES.map((g) => (
+  <section class="pb-g"><h3>{g.g}</h3>
+    {g.rows.map(([n, r, note, ok]) => (
+      <div class="pb-r"><div><b>{n}{ok ? <span class="pb-ok" title="Checked">✓</span> : null}</b>{note ? <small>{note}</small> : null}</div><span class="pb-v">฿{r}{her ? <small>{gb(r)}</small> : null}</span></div>
+    ))}
+  </section>
+))}
+<h2 class="lk-h" id="pb-sos">Help numbers</h2>
+<div class="sosr"><a href="tel:1155">1155<small>Tourist police</small></a><a href="tel:1669">1669<small>Ambulance</small></a><a href="tel:191">191<small>Police</small></a></div>
+<figure class="pb-q"><blockquote>{QUOTES[1][0]}</blockquote><figcaption>{QUOTES[1][1]}</figcaption></figure>

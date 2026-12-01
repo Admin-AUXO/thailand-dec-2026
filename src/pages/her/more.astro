@@ -3,6 +3,7 @@ import App from '../../layouts/App.astro';
 import Hub from '../../components/Hub.astro';
 const root = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/her/`;
 const items = [
+  ['seven/', 'Eat, order and try', '7-Eleven, Thai dishes, chains; tick what you tried'],
   ['pack/', 'Packing', 'What is in the bag, what is left'],
   ['stays/', 'Where you sleep', 'Addresses to show a driver'],
   ['places/', 'Places', 'Every pin, one tap to Maps'],
@@ -13,11 +14,12 @@ const items = [
   ['phrases/', 'Thai phrases', 'Say it or show it'],
   ['spend/', 'Expenses', 'Add, split and total'],
   ['notes/', 'Notes', 'Write, pin and tick off'],
+  ['planb/', 'Plan B and prices', 'Backups and what things cost'],
   ['safety/', 'Safety and health', 'Riding, pharmacies, emergency'],
   ['costs/', 'Your costs', 'The plan, in £'],
   ['history/', 'Backup and sync', 'Undo, export, import']
 ];
 ---
 <App site="her" title="More" tab="" leg="verm" page="more">
-  <Hub items={items} root={root} groups={[['Plan', ['pack', 'stays', 'places']], ['Explore', ['eat', 'shop', 'photos']], ['Handy', ['tools', 'phrases', 'spend', 'notes']], ['Good to know', ['safety', 'costs', 'history']]]} />
+  <Hub items={items} root={root} groups={[['Plan', ['pack', 'stays', 'places']], ['Explore', ['eat', 'seven', 'shop', 'photos']], ['Handy', ['tools', 'phrases', 'spend', 'notes']], ['Good to know', ['planb', 'safety', 'costs', 'history']]]} />
 </App>

@@ -1,0 +1,69 @@
+---
+import { SEVEN, TIPS, CHAINS } from '../lib/extras';
+import { img, images } from '../lib/data';
+import { DISHES } from '../lib/food';
+const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+const tb = (n: string) => `<button type="button" class="tr" data-try="nt-try-${slug(n)}" aria-label="Tried ${n}"><span>0</span>×</button>`;
+const fig = (k: string, cap: string) => img(k) ? { src: img(k), w: images[k]?.w, h: images[k]?.h, cap, cr: images[k]?.credit || '' } : null;
+const hero = fig('x-711', '7-Eleven, open 24 hours, roughly every 200 m in Bangkok');
+const strip = [['x-jok', 'Jok, rice soup'], ['x-krapao', 'Pad kra pao'], ['x-mango', 'Mango sticky rice'], ['x-chayen', 'Thai tea'], ['x-krok', 'Khanom krok'], ['x-pharmacy', 'Pharmacy, ร้านขายยา']].map(([k, c]) => fig(k, c)).filter(Boolean) as any[];
+const SP = ['', '·', '··', '···'];
+---
+{hero ? <figure class="sv-hero"><img src={hero.src} alt={hero.cap} width={hero.w} height={hero.h} loading="lazy" decoding="async" /><figcaption>{hero.cap}</figcaption></figure> : null}
+<div class="tr-sum" id="tr-sum"></div>
+<p class="sub">Tap <b>×</b> each time you try something; it counts up and syncs. Double-tap to take one off. <b>H</b> good on a hot riding day · <b>S</b> good when the stomach is off · dots = spice. Prices in baht, 2025–26.</p>
+{SEVEN.map((g) => { const f = fig(g.img, g.g); return (
+  <section class="sv-g">
+    <header>{f ? <img src={f.src} alt="" width={f.w} height={f.h} loading="lazy" decoding="async" /> : null}<h3>{g.g}</h3></header>
+    {g.rows.map(([n, th, p, tags, sp, why, hs]) => (
+      <div class="sv-r"><div><b>{n}</b><span class="th">{th}</span><small>{why}{tags ? ' · ' + tags : ''}</small></div><div class="sv-m"><span>฿{p}</span><Fragment set:html={tb(n)} /><em>{hs.split('').map((x) => <i class={`sv-${x}`}>{x}</i>)}{sp ? <i class="sv-sp" title="spice">{SP[sp]}</i> : null}</em></div></div>
+    ))}
+  </section>
+); })}
+<h2 class="lk-h">Thai dishes to order</h2>
+<section class="sv-g">
+  {DISHES.filter((d) => !/7-Eleven/.test(d.w || '')).map((d) => (
+    <div class="sv-r"><div><b>{d.n}</b><span class="th">{d.th}</span><small>{d.d}{d.w ? ' · try at ' + d.w : ''}</small></div><div class="sv-m"><Fragment set:html={tb(d.n)} /><em>{d.s ? <i class="sv-sp">{SP[d.s]}</i> : <i class="sv-S">mild</i>}</em></div></div>
+  ))}
+</section>
+<h2 class="lk-h">Chains with Thai-only items</h2>
+<p class="sub">Safe, air-conditioned and open late, with menus you will not find at home. Prices ±20%; "?" means check the board.</p>
+{CHAINS.map((c) => (
+  <section class="sv-g"><header><h3>{c.n}</h3><small class="sv-w">{c.where}</small></header>
+    {c.items.map(([n, th, p, sp, tags, why]) => (
+      <div class="sv-r"><div><b>{n}</b><span class="th">{th}</span><small>{[why, tags].filter(Boolean).join(' · ')}</small></div><div class="sv-m"><span>{p === '?' ? '฿?' : '฿' + p}</span><Fragment set:html={tb(c.n + ' ' + n)} /><em>{sp ? <i class="sv-sp">{SP[sp]}</i> : null}</em></div></div>
+    ))}
+  </section>
+))}
+<h2 class="lk-h">Food that keeps you well</h2>
+<div class="sv-tips">{TIPS.map(([t, d]) => <div><b>{t}</b><p>{d}</p></div>)}</div>
+<div class="sv-strip">{strip.map((f) => <figure><img src={f.src} alt={f.cap} width={f.w} height={f.h} loading="lazy" decoding="async" /><figcaption>{f.cap}</figcaption></figure>)}</div>
+<p class="sv-cr">Photos: {[hero, ...strip].filter(Boolean).map((f: any) => f.cr).filter(Boolean).join(' · ')}</p>
+<script is:inline>
+(function () {
+  function go() {
+    var S = window.TDS, K = window.TDK;
+    if (!S) return setTimeout(go, 50);
+    var all = Array.prototype.slice.call(document.querySelectorAll('[data-try]'));
+    function n(id) { return +(S.get(id) || 0); }
+    function paint() {
+      var kinds = 0, total = 0;
+      all.forEach(function (b) { var c = n(b.dataset.try); b.querySelector('span').textContent = c; b.classList.toggle('on', c > 0); if (c) { kinds++; total += c; } });
+      var sum = document.getElementById('tr-sum'), max = all.length;
+      if (sum) sum.innerHTML = '<div><b>' + kinds + '</b><small>of ' + max + ' tried</small></div><div><b>' + total + '</b><small>tastings</small></div><div class="tr-bar"><i style="width:' + Math.round(kinds / Math.max(1, max) * 100) + '%"></i></div>';
+    }
+    var last = {};
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-try]');
+      if (!b) return;
+      var id = b.dataset.try, now = Date.now(), c = n(id);
+      if (last[id] && now - last[id] < 450 && c > 0) { S.set(id, String(Math.max(0, c - 2)), 'untry'); if (K) K.toast('Removed one'); last[id] = 0; }
+      else { S.set(id, String(c + 1), 'try'); last[id] = now; if (K && c === 0) K.toast('First time: ' + b.getAttribute('aria-label').replace('Tried ', '')); }
+      paint();
+    });
+    document.addEventListener('td-change', paint);
+    paint();
+  }
+  go();
+})();
+</script>
