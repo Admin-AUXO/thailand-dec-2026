@@ -114,8 +114,13 @@
       nl = '<div class="pl-now" style="top:' + ny.toFixed(0) + 'px"><span>Now ' + hm(now) + '</span></div>';
     }
     var lt = '<div class="pl-late"><span>' + (sh.by ? 'Running ' + sh.by + ' min late' : 'Running late?') + '</span>' + [15, 30, 60].map(function (n) { return '<button type="button" class="btn sm" data-late="' + n + '">+' + n + '</button>'; }).join('') + (sh.by ? '<button type="button" class="btn sm ghost" data-late="0">Reset</button>' : '') + '</div>';
-    host.innerHTML = lt + (sh.warn ? '<p class="pl-warn">' + esc(sh.warn) + '</p>' : '') + '<div class="pl-g" style="height:' + (y + 8).toFixed(0) + 'px"><div class="pl-rail">' + marks + '</div>' + html + nl + '</div>' +
-      '<div class="pl-key">' + ['travel', 'food', 'drink', 'chill', 'act', 'buf'].map(function (k) { return '<span class="k-' + k + '"><i></i>' + LAB[k] + '</span>'; }).join('') + '</div>';
+    var mix = {}, tot = 0;
+    list.forEach(function (b) { var k = b.k === 'free' ? 'buf' : b.k; if (k === 'sleep') return; mix[k] = (mix[k] || 0) + (b.e - b.s); tot += b.e - b.s; });
+    var order = ['travel', 'food', 'drink', 'chill', 'act', 'buf'].filter(function (k) { return mix[k]; });
+    var sum = list.length ? '<div class="pl-sum"><div class="pl-st"><span><b>' + hm(list[0].s) + '</b>Start</span><span><b>' + hm(list[list.length - 1].e) + '</b>End</span><span><b>' + Math.round(tot / 60 * 10) / 10 + ' h</b>Planned</span><span><b>' + Math.round((mix.buf || 0) / Math.max(1, tot) * 100) + '%</b>Slack</span></div>' +
+      '<div class="pl-bar">' + order.map(function (k) { return '<i class="k-' + k + '" style="flex:' + mix[k] + '" title="' + LAB[k] + '"></i>'; }).join('') + '</div>' +
+      '<div class="pl-key">' + order.map(function (k) { return '<span class="k-' + k + '"><i></i>' + LAB[k] + ' ' + dur(mix[k]) + '</span>'; }).join('') + '</div></div>' : '';
+    host.innerHTML = sum + lt + (sh.warn ? '<p class="pl-warn">' + esc(sh.warn) + '</p>' : '') + '<div class="pl-g" style="height:' + (y + 8).toFixed(0) + 'px"><div class="pl-rail">' + marks + '</div>' + html + nl + '</div>';
   }
   function dayOf(date) { return P.days.filter(function (d) { return d.date === date; })[0]; }
   document.addEventListener('click', function (e) {
@@ -164,6 +169,8 @@
   });
 
   function today() {
+    var cv = $$('[data-cov]'), td = K.bkk().date, hit = cv.filter(function (f) { return f.dataset.cov === td; })[0] || (td < P.days[0].date ? cv[0] : null);
+    cv.forEach(function (f) { f.hidden = f !== hit; });
     var host = $('#nnt');
     if (!host) return;
     var n = K.bkk(), day = dayOf(n.date);

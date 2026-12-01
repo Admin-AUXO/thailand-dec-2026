@@ -3,7 +3,7 @@ import App from '../../layouts/App.astro';
 import { trip, md } from '../../lib/data';
 import { kindIcon, UI } from '../../lib/soft';
 import { dayRows } from '../../lib/tripdata';
-import { tripPlan } from '../../lib/plans';
+import { cover, tripPlan } from '../../lib/plans';
 const PIN = `<svg viewBox="0 0 24 24">${UI.pin}</svg>`;
 const names = { verm: 'Bangkok 4–6', teal: 'Kanchanaburi', green: '3199 + Erawan', blue: 'Lat Krabang', slate: 'Transport', plum: 'Bangkok solo' } as Record<string, string>;
 ---
@@ -13,6 +13,7 @@ const names = { verm: 'Bangkok 4–6', teal: 'Kanchanaburi', green: '3199 + Eraw
   </nav>
   {trip.days.map((d: any) => (
     <section class={`day l-${d.leg}`} id={d.id} data-date={d.date} data-leg={d.leg}>
+      {(() => { const c = cover(d.date); return c ? <figure class="dcov"><img src={c.src} alt={c.alt} width={c.w} height={c.h} loading="lazy" decoding="async" /><figcaption><small>{new Date(d.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</small><b>{d.title.charAt(0).toUpperCase() + d.title.slice(1)}</b></figcaption></figure> : null; })()}
       <header><h2>{d.label}</h2><span>{d.title}</span></header>
       <div class="body">
         {d.intro ? <div class="md" set:html={md(d.intro)} /> : null}
