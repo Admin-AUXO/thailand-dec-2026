@@ -428,7 +428,7 @@
           var v = rule[1](c) ? 1 : 0;
           if (S.get(b.dataset.bd) !== v) {
             S.set(b.dataset.bd, v, v ? 'unlock' : 'lock');
-            if (v && ready) { toast('Badge unlocked: ' + b.dataset.t); if (window.TDconfetti) window.TDconfetti(); }
+            if (v && ready) {  }
           }
         }
         var on = !!S.get(b.dataset.bd);
@@ -665,7 +665,7 @@
       var quick = '<nav class="quick" aria-label="Shortcuts"><a href="' + TD.root + 'days/#' + d.id.replace(' ', '') + '">Full day</a>' + (D.quick || []).map(function (x) { return '<a href="' + TD.root + x[0] + '">' + x[1] + '</a>'; }).join('') + '</nav>';
       if (edge) h += '<section class="focus"><div class="fh"><h2>' + (now.date < first ? 'Focus now' : 'Trip over') + '</h2><span>' + clock() + ' Thai time</span></div><div class="fw">' + esc(msg.split('. ')[0]) + '</div>' + (now.date < first ? '<div class="note" id="pkleft"></div>' : '') + quickAdd() + '</section>' + window.TDK.careNow(now) + prep(now.date);
       h += '<div class="l-' + d.leg + '">' + (today || (edge) ? '' : head + quick);
-      var extra = (today || edge) && D.dash ? window.TDK.rings(D.dash) : '';
+      var extra = '';
       if (today || edge) h = window.TDK.mail() + h;
       h += today ? focus(d) : d.rows[0] ? card(d.rows[0], 'Starts') : '';
       if (today || edge) h += extra + quick + head;

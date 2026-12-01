@@ -8,21 +8,7 @@ const pn = Object.fromEntries(poses.poses.map((p: any) => [p.k, p]));
 const gallery = poses.poses.filter((p: any) => img('pose-' + p.k) && p.k !== 'bike');
 const credits = [...creditList(), ...gallery.map((p: any) => images['pose-' + p.k]?.credit).filter((c: string) => c && !/Web photo/.test(c))];
 ---
-<App site="her" title="Photos and poses" tab="" leg="rose" page="photos">
+<App site="her" title="Photos" tab="" leg="rose" page="photos">
   <Blocks blocks={her.blocks.photos.filter((b: any) => b.type !== 'photos')} leg="ink" />
-  <div class="sec"><h2>Pose ideas</h2></div>
-  <div class="ph">{gallery.map((p: any) => <figure><img src={img('pose-' + p.k)} alt={p.n} width={images['pose-' + p.k]?.w} height={images['pose-' + p.k]?.h} loading="lazy" decoding="async" /><figcaption><b>{p.n}</b>. {p.d}</figcaption></figure>)}</div>
-  <div class="sec"><h2>Spot by spot</h2></div>
-  {spots.map((c: any) => (
-    <details class={`fold l-${c.leg}`}>
-      <summary>{c.day} · {c.n}</summary>
-      <div class="in">
-        <p class="note">{c.when}</p>
-        {c.shots.map((s: any) => <div class="pl"><em>{s.who === 'S' ? 'Solo' : 'Together'}</em><span><b>{pn[s.pose]?.n}.</b> {s.t}</span></div>)}
-        <p><b>Where to stand:</b> {c.stand}</p>
-        <p><b>Phone:</b> {c.phone}</p>
-      </div>
-    </details>
-  ))}
   <details class="fold l-ink"><summary>Photo credits</summary><div class="in"><p class="note">Web photos are used for personal reference only. Photographers were not recorded for them.</p>{credits.map((c: string) => <p class="note">{c}</p>)}</div></details>
 </App>

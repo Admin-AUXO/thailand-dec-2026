@@ -81,7 +81,6 @@ const cfg = {
 <div class="ov" id="show" role="dialog" aria-modal="true" hidden><div class="sheet"><div class="big"><div class="t th" id="show-t"></div><div class="pr" id="show-p"></div><div class="en" id="show-e"></div></div><div class="row"><button class="btn" id="show-c">Copy</button><button class="btn fill" id="show-x">Close</button></div></div></div>
 {data !== undefined ? <script type="application/json" id="page-data" set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}></script> : null}
 <script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
-{site === 'her' ? <div class="ov" id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-h" hidden><div class="sheet paper"><h2 id="letter-h">For you</h2><p id="letter-t"></p><i id="letter-d"></i><button class="btn fill" id="letter-x">Close</button></div></div> : null}
 <script is:inline set:html={js.replace('/*KEEPSAKE*/', () => live + keepsake + (site === 'her' ? carejs.replace(/\/\*TRIP\*\/[\s\S]*?\/\*END\*\//g, '') : carejs))}></script>
 {plan !== undefined ? <script type="application/json" id="plan-data" set:html={JSON.stringify(plan).replaceAll("<", String.fromCharCode(92) + "u003c")}></script> : null}
 {plan !== undefined ? <script is:inline set:html={planjs}></script> : null}

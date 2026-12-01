@@ -16,15 +16,19 @@ export const care = json('care.json');
 export const images = json('images.json') as Record<string, { w: number; h: number; credit: string }>;
 
 const uri = new Map<string, string>();
+const th = new Map<string, string>();
 await Promise.all(
   Object.keys(images).map(async (k) => {
     const p = join(DIR, 'img', `${k}.jpg`);
     if (!existsSync(p)) return;
     const buf = await sharp(p).webp({ quality: 62, effort: 6 }).toBuffer();
     uri.set(k, `data:image/webp;base64,${buf.toString('base64')}`);
+    const tb = await sharp(p).resize({ width: 560, withoutEnlargement: true }).webp({ quality: 55, effort: 6 }).toBuffer();
+    th.set(k, `data:image/webp;base64,${tb.toString('base64')}`);
   })
 );
 export const img = (k: string): string => uri.get(k) ?? '';
+export const thumb = (k: string): string => th.get(k) ?? '';
 
 export const GM = 'https://www.google.com/maps/search/?api=1&query=';
 export const RATE = meta.rate as number;

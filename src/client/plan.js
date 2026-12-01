@@ -6,6 +6,7 @@
   var P;
   try { P = node ? JSON.parse(node.textContent) : null; } catch (e) { P = null; }
   if (!P || !P.days) return;
+  var PICS = P.pics || {};
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LAB = { travel: 'Move', food: 'Eat', drink: 'Drinks', chill: 'Chill', act: 'Do', sleep: 'Sleep', buf: 'Buffer', free: 'Free' };
   var PATH = { travel: 'M3 11l19-9-9 19-2-8-8-2z', food: 'M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7', drink: 'M8 22h8M7 10h10M12 15v7M12 15a5 5 0 0 0 5-5c0-2-.5-4-2-8H9c-1.5 4-2 6-2 8a5 5 0 0 0 5 5z', chill: 'M12 10V2M4.9 10.9l1.4 1.4M2 18h2M20 18h2M19.1 10.9l-1.4 1.4M22 22H2M16 18a4 4 0 0 0-8 0', act: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6', sleep: 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z', buf: 'M12 6v6l4 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20', free: 'M17 8h1a4 4 0 1 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM6 2v2M10 2v2M14 2v2' };
@@ -76,7 +77,7 @@
     }).join('');
     sheet.dataset.id = b.id;
     sheet.innerHTML = '<div class="sheet pl-sh"><div class="pl-hd k-' + b.k + '"><span>' + ICO[b.k] + LAB[b.k] + ' · ' + hm(b.s) + '–' + hm(b.e) + ' · ' + dur(b.e - b.s) + '</span><button class="btn sm ghost" data-x aria-label="Close">✕</button></div>' +
-      '<div class="pl-bd"><h3>' + esc(b.t) + '</h3>' + (b.n ? '<p>' + esc(b.n) + '</p>' : '') + (b.fix ? '<p class="pl-fix">Fixed time: running late will not move this.</p>' : '') +
+      (b.p && PICS[b.p] ? '<img class="pl-hero" src="' + PICS[b.p] + '" alt="' + esc(b.t) + '">' : '') + '<div class="pl-bd"><h3>' + esc(b.t) + '</h3>' + (b.n ? '<p>' + esc(b.n) + '</p>' : '') + (b.sp ? '<p class="pl-x"><small>Spot it</small>' + esc(b.sp) + '</p>' : '') + (b.tp ? '<p class="pl-x"><small>Tip</small>' + esc(b.tp) + '</p>' : '') + (b.fix ? '<p class="pl-fix">Fixed time: running late will not move this.</p>' : '') +
       (opts ? '<h4>Or choose another</h4>' + opts : '') + '<div class="row pl-btns">' + btn.join('') + '</div></div></div>';
     sheet.hidden = false;
     var f = sheet.querySelector('button,a');
@@ -105,7 +106,7 @@
     pos.forEach(function (p) {
       var b = p[0], pk = pickOf(b), past = now != null && b.e <= now, cur = now != null && b.s <= now && now < b.e;
       html += '<button type="button" class="pl-b k-' + b.k + (past ? ' past' : '') + (cur ? ' cur' : '') + (b.late ? ' late' : '') + (p[2] < 50 ? ' tiny' : '') + '" data-b="' + b.id + '" style="top:' + p[1].toFixed(0) + 'px;height:' + p[2].toFixed(0) + 'px">' +
-        '<span class="pl-t">' + hm(b.s) + '</span><span class="pl-w"><b>' + ICO[b.k] + esc(pk || b.t) + '</b>' + (pk ? '<small>Instead of ' + esc(b.t) + '</small>' : b.o ? '<small>' + (b.o.length + 1) + ' options · tap to choose</small>' : b.used ? '<small>' + b.used + ' min used for running late</small>' : '') + '</span>' + (b.fix ? '<em>fixed</em>' : '') + '</button>';
+        '<span class="pl-t">' + hm(b.s) + '</span><span class="pl-w"><b>' + ICO[b.k] + esc(pk || b.t) + '</b>' + (pk ? '<small>Instead of ' + esc(b.t) + '</small>' : b.o ? '<small>' + (b.o.length + 1) + ' options · tap to choose</small>' : b.used ? '<small>' + b.used + ' min used for running late</small>' : b.tp && p[2] >= 64 ? '<small class="pl-tp">' + esc(b.tp) + '</small>' : '') + '</span>' + (b.fix ? '<em>fixed</em>' : '') + (b.p && PICS[b.p] && p[2] >= 56 && !pk ? '<img class="pl-im" src="' + PICS[b.p] + '" alt="" loading="lazy" decoding="async">' : '') + '</button>';
     });
     var nl = '';
     if (now != null) {
@@ -222,7 +223,7 @@
     if (!day) {
       var first = P.days[0];
       var dd = Math.ceil((Date.parse(first.date) - Date.parse(n.date)) / 864e5);
-      host.innerHTML = n.date < first.date ? '<div class="pl-pass"><div><small>' + (TD.site === 'her' ? 'Heathrow to Bangkok' : 'TG360 · MAA 16:35 to BKK 21:30') + '</small><b>' + dd + (dd === 1 ? ' day' : ' days') + '</b></div><div class="pl-stat">' + esc(first.label) + '</div><p>Then ' + esc(first.b[0].t) + ' at ' + hm(first.b[0].s) + '. The checklist below is what is left.</p></div>' : '';
+      host.innerHTML = n.date < first.date ? '<div class="pl-pass"><div><small>' + (TD.site === 'her' ? 'Heathrow to Bangkok' : 'TG360 · MAA 16:35 to BKK 21:30') + '</small><b>' + dd + (dd === 1 ? ' day' : ' days') + '</b></div><div class="pl-stat">' + esc(first.label) + '</div><p>First: ' + esc(first.b[0].t) + ', ' + first.label + ' at ' + hm(first.b[0].s) + '. The checklist below is what is left.</p></div>' : '';
       return;
     }
     var list = shifted(day).list.filter(function (b) { return b.k !== 'buf' && b.k !== 'free'; });
@@ -239,7 +240,7 @@
       if (c[0] !== 'Now') hint = gap < 60 ? 'in ' + gap + ' min' : 'at ' + hm(b.s);
       if (c[0] !== 'Now' && b.k === 'travel') hint = 'Leave by ' + hm(b.s - (b.fix ? 15 : 5));
       if (c[0] === 'Now') hint = 'until ' + hm(b.e);
-      return '<button type="button" class="pl-c k-' + b.k + '" data-nn="' + b.id + '"><small>' + c[0] + ' · ' + hint + '</small><b>' + ICO[b.k] + esc(pickOf(b) || b.t) + '</b>' + (b.o ? '<span>' + (b.o.length + 1) + ' options</span>' : '') + '</button>';
+      return '<button type="button" class="pl-c k-' + b.k + '" data-nn="' + b.id + '"><small>' + c[0] + ' · ' + hint + '</small><b>' + ICO[b.k] + esc(pickOf(b) || b.t) + '</b>' + (b.o ? '<span>' + (b.o.length + 1) + ' options</span>' : c[0] !== 'Then' && b.tp ? '<span>' + esc(b.tp) + '</span>' : '') + (c[0] === 'Now' && b.p && PICS[b.p] ? '<img class="pl-im" src="' + PICS[b.p] + '" alt="">' : '') + '</button>';
     }).join('') + '</div>';
   }
   document.addEventListener('click', function (e) {
@@ -272,7 +273,6 @@
   (function fun() {
     var host = $('#fun');
     if (!host || TD.site !== 'her') return;
-    var SHOTS = ['the view from our window', 'your favourite food of the day', 'us in a mirror', 'something you cannot get at home', 'a sign you can not read', 'your feet somewhere new', 'the sky right now', 'a stranger\u2019s smile (ask first)'];
     function draw() {
       var n = K.bkk(), h = Math.floor(n.mins / 60), i = +n.date.slice(8);
       var hi = h < 5 ? 'Still up' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
@@ -280,15 +280,11 @@
       var f = window.TDplanFun && window.TDplanFun(), cd = '';
       if (f) {
         var mins = f.day.date === n.date ? f.b.s - n.mins : null;
-        cd = '<div class="fn-cd"><small>Next fun thing</small><b>' + esc(f.pick || f.b.t) + '</b><span>' + (mins != null ? (mins < 60 ? 'in ' + mins + ' min' : 'in ' + Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min') : f.day.label + ' at ' + f.label) + '</span></div>';
+        cd = '<div class="fn-cd"><small>Next up</small><b>' + esc(f.pick || f.b.t) + '</b><span>' + (mins != null ? (mins < 60 ? 'in ' + mins + ' min' : 'in ' + Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min') : f.day.label + ' at ' + f.label) + '</span></div>';
       }
-      var done = Object.keys(S.st).filter(function (k) { return /^q-/.test(k) && S.get(k) === 1; }).length;
-      var recap = n.date >= '2026-12-11' ? '<div class="fn-rc"><b>Our trip</b><span>' + done + ' quests done · 7 days · Chinatown, the River Kwai, Erawan and Bangkok</span><a class="btn sm" href="' + TD.root + 'journal/">Read our memory jar</a></div>' : '';
-      host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + '</b><span>' + (n.date < '2026-12-05' ? Math.ceil((Date.parse('2026-12-05') - Date.parse(n.date)) / 864e5) + ' sleeps until Bangkok' : 'Slow day, good day') + '</span></div>' + cd +
+      host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + '</b><span>' + (n.date < '2026-12-05' ? 'See you on Saturday' : 'Take it slow') + '</span></div>' + cd +
         (w ? '<button type="button" class="fn-w" data-show="' + esc(w.thai) + '" data-e="' + esc(w.en) + '"><small>Thai word of the day</small><b>' + esc(w.en) + '</b><span>' + esc(w.pron) + ' \u00b7 ' + esc(w.thai) + '</span></button>' : '') +
-        '<div class="fn-m"><small>How are you feeling?</small><div><button type="button" data-mood="food">Hungry</button><button type="button" data-mood="drink">Thirsty</button><button type="button" data-mood="chill">Tired</button><button type="button" data-mood="food,drink,chill">\Surprise me</button></div></div>' +
-        '<a class="fn-p" href="' + TD.root + 'photos/"><small>Today\u2019s photo</small><b>' + esc(SHOTS[i % SHOTS.length].replace(/^./, function (c) { return c.toUpperCase(); })) + '</b></a>' +
-        '<a class="fn-p" href="' + TD.root + 'journal/"><small>Memory jar</small><b>Drop in one line about today</b></a>' + recap + '</div>';
+        '<div class="fn-m"><small>Find nearby</small><div><button type="button" data-mood="food">Food</button><button type="button" data-mood="drink">Drink</button><button type="button" data-mood="chill">Rest</button></div></div></div>';
     }
     host.addEventListener('click', function (e) {
       var m = e.target.closest('[data-mood]');

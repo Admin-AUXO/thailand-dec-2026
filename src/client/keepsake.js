@@ -45,7 +45,7 @@
     }).join('') + '</nav>';
   };
 
-  function letters() { return (S.others ? K.J('td26.letters', []) : []).map(function (r) { var o = parse(r.note); if (o) o.id = r.id; return o; }).filter(Boolean).sort(function (a, b) { return a.u < b.u ? 1 : -1; }); }
+  function letters() { return []; return (S.others ? K.J('td26.letters', []) : []).map(function (r) { var o = parse(r.note); if (o) o.id = r.id; return o; }).filter(Boolean).sort(function (a, b) { return a.u < b.u ? 1 : -1; }); }
   K.mail = function () {
     if (TD.site !== 'her') return '';
     var L = letters().filter(function (l) { return !S.get('lr-' + l.id); });
@@ -84,7 +84,7 @@
         $('.jq', el).textContent = d.n + ' of ' + d.items.length + ' quests';
         $$('[data-mood]', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mood === d.mood ? 'true' : 'false'); });
       });
-      $('#j-letters').innerHTML = list.length ? list.map(function (l) { return '<button class="lt" data-letter="' + esc(l.id) + '"><span class="soft">' + K.svg(S.get('lr-' + l.id) ? 'open' : 'mail') + '</span><span><b>' + esc(S.get('lr-' + l.id) ? l.x.slice(0, 60) : 'Sealed letter') + '</b><i>' + esc(K.when(l.u)) + '</i></span></button>'; }).join('') : '<p class="note">Letters appear here when they arrive.</p>';
+      if ($('#j-letters')) $('#j-letters').innerHTML = list.length ? list.map(function (l) { return '<button class="lt" data-letter="' + esc(l.id) + '"><span class="soft">' + K.svg(S.get('lr-' + l.id) ? 'open' : 'mail') + '</span><span><b>' + esc(S.get('lr-' + l.id) ? l.x.slice(0, 60) : 'Sealed letter') + '</b><i>' + esc(K.when(l.u)) + '</i></span></button>'; }).join('') : '<p class="note">Letters appear here when they arrive.</p>';
     }
     root.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-mood]');

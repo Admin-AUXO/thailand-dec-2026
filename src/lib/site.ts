@@ -13,8 +13,8 @@ export const SITES = {
     tabs: [
       ['today', 'Today', '', 'sun'],
       ['days', 'Days', 'days/', 'cal'],
-      ['quest', 'Quest', 'quest/', 'star'],
-      ['journal', 'Journal', 'journal/', 'book'],
+      ['eat', 'Eat', 'eat/', 'bowl'],
+      ['places', 'Places', 'places/', 'pin'],
       ['more', 'More', 'more/', 'grid']
     ]
   },

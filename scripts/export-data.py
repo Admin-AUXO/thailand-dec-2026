@@ -484,7 +484,7 @@ def main():
     for k in sorted(keys):
         src = TRIP / "img" / f"{k}.jpg"
         add_img(k, src, credits.get(k, {}).get("credit", ""))
-    for k in [x for x in credits if x.startswith("x-") or x in ("wat-pho", "night-market", "w-goldenmount-1", "w-iconsiam-1", "street-food-stall", "thai-tea", "w-yaowarat-2", "w-flowers-2", "scape-balcony-tub", "w-kwainight-2", "scape-rafts-mountain", "w-erawan-1", "w-yaowarat-1")]:
+    for k in list(credits):
         add_img(k, TRIP / "img" / f"{k}.jpg", credits[k].get("credit", ""))
     her["quest"] = add_pack(her)
     gp, gd = build_phrases()

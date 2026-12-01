@@ -1,7 +1,7 @@
 ---
 import App from '../../layouts/App.astro';
-import { pick } from '../../lib/data';
+import Shop from '../../components/Shop.astro';
 ---
 <App site="trip" title="Shopping" tab="more" leg="teal" page="shop">
-  <div class="md" set:html={pick('pins-and-stops.md', /^Shopping/)} />
+  <Shop site="trip" />
 </App>

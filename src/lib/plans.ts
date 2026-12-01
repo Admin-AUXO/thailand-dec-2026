@@ -1,15 +1,30 @@
-import { trip, herPhrases, img, images } from './data';
+import { trip, herPhrases, img, images, thumb } from './data';
+import { pickSpot } from './spots';
 import { dayRows } from './tripdata';
 import { todayDays as herDays } from './her';
 import { buildPlan } from './schedule';
 import { QUOTES } from './extras';
 
-export const tripPlan = { days: trip.days.map((d: any) => ({ date: d.date, label: d.label, b: buildPlan(d.date, dayRows(d)) })), quotes: QUOTES };
+const decorate = (days: any[]) => {
+  const pics: Record<string, string> = {};
+  for (const d of days) for (const b of d.b) {
+    if (b.k === 'buf' || b.k === 'free' || b.k === 'sleep') continue;
+    const s = pickSpot(b.t, (k) => !!thumb(k));
+    if (!s) continue;
+    if (s.p) { b.p = s.p; pics[s.p] = thumb(s.p); }
+    if (s.sp) b.sp = s.sp;
+    if (s.tp) b.tp = s.tp;
+  }
+  return pics;
+};
+const tripDays = trip.days.map((d: any) => ({ date: d.date, label: d.label, b: buildPlan(d.date, dayRows(d)) }));
+export const tripPlan = { days: tripDays, pics: decorate(tripDays), quotes: QUOTES };
 
 const WORDS = ['No worries', 'Water, please', 'No ice, please', 'A little spicy', 'Too expensive', 'Hello', 'Thank you', 'Not spicy, please', 'Delicious', 'How much?'];
 const pool = herPhrases.flatMap((s: any) => s.cards || []).filter((c: any) => c.thai && c.pron);
 const words = WORDS.map((w) => pool.find((c: any) => c.en === w)).filter(Boolean).map((c: any) => ({ en: c.en, pron: c.pron, thai: c.thai }));
-export const herPlan = { days: herDays.map((d: any) => ({ date: d.date, label: d.label, b: buildPlan(d.date, d.rows) })), words, quotes: QUOTES };
+const herDaysP = herDays.map((d: any) => ({ date: d.date, label: d.label, b: buildPlan(d.date, d.rows) }));
+export const herPlan = { days: herDaysP, pics: decorate(herDaysP), words, quotes: QUOTES };
 
 const COVER: Record<string, [string, string]> = {
   '2026-12-04': ['wat-pho', 'Bangkok'], '2026-12-05': ['w-yaowarat-1', 'Yaowarat, Chinatown'], '2026-12-06': ['w-goldenmount-1', 'Golden Mount at sunrise'],

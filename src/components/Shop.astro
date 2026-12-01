@@ -1,0 +1,61 @@
+---
+import { SHOP_INTRO, SHOP_STOPS, SHOP_BUYS, SHOP_RULES, SHOP_SKIP } from '../lib/shopping';
+import { GM } from '../lib/data';
+interface Props { site: 'her' | 'trip' }
+const { site } = Astro.props;
+const stops = SHOP_STOPS.filter((s) => site === 'trip' || s.who === 'both');
+const TAGS: Record<string, string> = { gift: 'Gifts', skin: 'Skin and care', food: 'Food', home: 'Home', wear: 'Wear' };
+const tags = Object.keys(TAGS).filter((t) => SHOP_BUYS.some((b) => b.tag === t));
+const KIND: Record<string, string> = { market: 'Market', mall: 'Mall', store: 'Shop', chain: 'Chain' };
+---
+<div class="shp">
+  <p class="shp-in">{SHOP_INTRO}</p>
+  <h2 class="shp-h">On the route</h2>
+  <ol class="shp-st">
+    {stops.map((s) => (
+      <li class={`shp-s${s.who === 'solo' ? ' solo' : ''}`}>
+        <div class="shp-d"><span>{s.day}</span><i>{KIND[s.kind]}{s.who === 'solo' ? ' · solo' : ''}</i></div>
+        <div class="shp-b">
+          <b>{s.name}</b>
+          <small>{s.area}</small>
+          <p>{s.what}</p>
+          <p class="mv"><small>Hours</small>{s.hours}</p>
+          {s.tip ? <p class="mv"><small>Tip</small>{s.tip}</p> : null}
+          <a class="btn sm" href={GM + encodeURIComponent(s.q)} target="_blank" rel="noopener">Maps</a>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <h2 class="shp-h">Worth buying</h2>
+  <div class="shp-tg" role="group" aria-label="Filter">
+    <button type="button" data-tg="" aria-pressed="true">All</button>
+    {tags.map((t) => <button type="button" data-tg={t} aria-pressed="false">{TAGS[t]}</button>)}
+  </div>
+  <div class="shp-by">
+    {SHOP_BUYS.map((b) => (
+      <article data-t={b.tag}>
+        <header><b>{b.item}</b><span>{b.price}</span></header>
+        <p>{b.why}</p>
+        <small>{b.where}</small>
+      </article>
+    ))}
+  </div>
+  <h2 class="shp-h">Good to know</h2>
+  <div class="shp-r">
+    {SHOP_RULES.map((r) => <details><summary>{r.h}</summary><p>{r.t}</p></details>)}
+  </div>
+  <h2 class="shp-h">Skip</h2>
+  <ul class="shp-sk">{SHOP_SKIP.map((s) => <li>{s}</li>)}</ul>
+</div>
+<script is:inline>
+  (function () {
+    var g = document.querySelector('.shp-tg');
+    if (!g) return;
+    g.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tg]');
+      if (!b) return;
+      g.querySelectorAll('[data-tg]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.shp-by article').forEach(function (a) { a.hidden = !!b.dataset.tg && a.dataset.t !== b.dataset.tg; });
+    });
+  })();
+</script>
