@@ -1,0 +1,241 @@
+(function () {
+  var K = window.TDK, S = window.TDS, TD = window.TD;
+  if (!K || !S) return;
+  var $ = K.$, $$ = K.$$, esc = K.esc;
+  var node = document.getElementById('plan-data');
+  var P;
+  try { P = node ? JSON.parse(node.textContent) : null; } catch (e) { P = null; }
+  if (!P || !P.days) return;
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var LAB = { travel: 'Move', food: 'Eat', drink: 'Drinks', chill: 'Chill', act: 'Do', sleep: 'Sleep', buf: 'Buffer', free: 'Free' };
+  var ICO = { travel: '🛵', food: '🍜', drink: '🍹', chill: '🌅', act: '📍', sleep: '😴', buf: '⏳', free: '☁️' };
+  function hm(m) { m = ((m % 1440) + 1440) % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }
+  function dur(n) { return n < 60 ? n + ' min' : Math.floor(n / 60) + ' h' + (n % 60 ? ' ' + (n % 60) : ''); }
+  function key(date) { return date.slice(5).replace('-', ''); }
+  function late(date) {
+    var v = String(S.get('nt-lt-' + key(date)) || ''), m = /^(\d+)@(\d+)$/.exec(v);
+    return m ? { by: +m[1], from: +m[2] } : { by: 0, from: 0 };
+  }
+  function pickOf(b) { var v = S.get('nt-op-' + b.id); return v ? String(v) : ''; }
+  function shifted(day) {
+    var L = late(day.date), carry = L.by, warn = '';
+    var out = day.b.map(function (b) { return Object.assign({}, b); });
+    if (!carry) return { list: out, warn: '', by: 0 };
+    out.forEach(function (b, i) {
+      if (b.e <= L.from || carry <= 0) return;
+      if (b.fix) {
+        var prev = out[i - 1];
+        if (prev && prev.e > b.s) warn = 'Running ' + carry + ' min late clashes with ' + b.t + ' at ' + hm(b.s) + '. Skip or shorten something before it.';
+        carry = 0;
+        return;
+      }
+      if (b.k === 'buf' || b.k === 'free') {
+        var len = b.e - b.s, eat = Math.min(carry, len);
+        b.s += carry;
+        if (b.s > b.e) b.e = b.s;
+        carry -= eat;
+        b.used = eat;
+        return;
+      }
+      b.s += carry; b.e += carry; b.late = 1;
+    });
+    out = out.filter(function (b) { return !((b.k === 'buf' || b.k === 'free') && b.e - b.s < 5); });
+    return { list: out, warn: warn, by: L.by };
+  }
+  function nowFor(date) { var n = K.bkk(); return n.date === date ? n.mins : null; }
+
+  var sheet = document.createElement('div');
+  sheet.className = 'ov pl-ov';
+  sheet.hidden = true;
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  ($('.s-' + TD.site) || document.body).appendChild(sheet);
+  sheet.addEventListener('click', function (e) {
+    if (e.target === sheet || e.target.closest('[data-x]')) { sheet.hidden = true; return; }
+    var o = e.target.closest('[data-op]');
+    if (o) {
+      var id = sheet.dataset.id, v = o.dataset.op;
+      S.set('nt-op-' + id, pickOf({ id: id }) === v ? '' : v, 'pick');
+      K.toast(pickOf({ id: id }) ? 'Picked: ' + v : 'Back to the plan');
+      sheet.hidden = true;
+      paint();
+    }
+  });
+  function dirs(u) {
+    var m = /query=([^&]+)/.exec(u || '');
+    return m ? 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + m[1] : u;
+  }
+  function open(day, b) {
+    var pk = pickOf(b), btn = [];
+    if (b.u) btn.push('<a class="btn fill" href="' + esc(b.u) + '" target="_blank" rel="noopener">Maps</a>', '<a class="btn" href="' + esc(dirs(b.u)) + '" target="_blank" rel="noopener">Route</a>');
+    btn.push('<a class="btn" href="grab://open?screenType=BOOKING" target="_blank" rel="noopener">Grab</a>');
+    var opts = (b.o || []).map(function (o) {
+      return '<div class="pl-o' + (pk === o.n ? ' on' : '') + '"><button type="button" data-op="' + esc(o.n) + '"><b>' + esc(o.n) + '</b><small>' + esc(o.d) + '</small></button>' + (o.u ? '<a href="' + esc(o.u) + '" target="_blank" rel="noopener" aria-label="Map of ' + esc(o.n) + '">' + K.svg('pin') + '</a>' : '') + '</div>';
+    }).join('');
+    sheet.dataset.id = b.id;
+    sheet.innerHTML = '<div class="sheet pl-sh"><div class="pl-hd k-' + b.k + '"><span>' + ICO[b.k] + ' ' + LAB[b.k] + ' · ' + hm(b.s) + '–' + hm(b.e) + ' · ' + dur(b.e - b.s) + '</span><button class="btn sm ghost" data-x aria-label="Close">✕</button></div>' +
+      '<div class="pl-bd"><h3>' + esc(b.t) + '</h3>' + (b.n ? '<p>' + esc(b.n) + '</p>' : '') + (b.fix ? '<p class="pl-fix">Fixed time: running late will not move this.</p>' : '') +
+      (opts ? '<h4>Or choose another</h4>' + opts : '') + '<div class="row pl-btns">' + btn.join('') + '</div></div></div>';
+    sheet.hidden = false;
+    var f = sheet.querySelector('button,a');
+    if (f) f.focus();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) sheet.hidden = true; });
+
+  var SC = 1.15, MIN = 40;
+  function gantt(day, host) {
+    var sh = shifted(day), list = sh.list, now = nowFor(day.date);
+    var start = Math.max(6 * 60, Math.floor((list.length ? list[0].s : 360) / 60) * 60), y = 0, html = '', marks = '', pos = [];
+    list.forEach(function (b) {
+      var top = Math.max((b.s - start) * SC, y), h = Math.max(MIN, (b.e - b.s) * SC);
+      pos.push([b, top, h]);
+      y = top + h + 4;
+    });
+    var lastY = -99;
+    for (var t = start; t <= (list.length ? list[list.length - 1].e : start); t += 60) {
+      var ty = null;
+      pos.forEach(function (p) { if (p[0].s <= t) ty = t < p[0].e ? p[1] + (t - p[0].s) / Math.max(1, p[0].e - p[0].s) * p[2] : p[1] + p[2]; });
+      if (ty == null) ty = 0;
+      if (ty - lastY < 16) continue;
+      lastY = ty;
+      marks += '<i style="top:' + ty.toFixed(0) + 'px">' + hm(t) + '</i>';
+    }
+    pos.forEach(function (p) {
+      var b = p[0], pk = pickOf(b), past = now != null && b.e <= now, cur = now != null && b.s <= now && now < b.e;
+      html += '<button type="button" class="pl-b k-' + b.k + (past ? ' past' : '') + (cur ? ' cur' : '') + (b.late ? ' late' : '') + (p[2] < 52 ? ' tiny' : '') + '" data-b="' + b.id + '" style="top:' + p[1].toFixed(0) + 'px;height:' + p[2].toFixed(0) + 'px">' +
+        '<span class="pl-t">' + hm(b.s) + '</span><span class="pl-w"><b>' + ICO[b.k] + ' ' + esc(pk || b.t) + '</b>' + (pk ? '<small>Instead of ' + esc(b.t) + '</small>' : b.o ? '<small>' + (b.o.length + 1) + ' options · tap to choose</small>' : b.used ? '<small>' + b.used + ' min used for running late</small>' : '') + '</span>' + (b.fix ? '<em>fixed</em>' : '') + '</button>';
+    });
+    var nl = '';
+    if (now != null) {
+      var ny = 0;
+      pos.forEach(function (p) { if (p[0].s <= now) ny = p[0].e <= now ? p[1] + p[2] + 2 : p[1] + (now - p[0].s) / Math.max(1, p[0].e - p[0].s) * p[2]; });
+      nl = '<div class="pl-now" style="top:' + ny.toFixed(0) + 'px"><span>Now ' + hm(now) + '</span></div>';
+    }
+    var lt = '<div class="pl-late"><span>' + (sh.by ? 'Running ' + sh.by + ' min late' : 'Running late?') + '</span>' + [15, 30, 60].map(function (n) { return '<button type="button" class="btn sm" data-late="' + n + '">+' + n + '</button>'; }).join('') + (sh.by ? '<button type="button" class="btn sm ghost" data-late="0">Reset</button>' : '') + '</div>';
+    host.innerHTML = lt + (sh.warn ? '<p class="pl-warn">' + esc(sh.warn) + '</p>' : '') + '<div class="pl-g" style="height:' + (y + 8).toFixed(0) + 'px"><div class="pl-rail">' + marks + '</div>' + html + nl + '</div>' +
+      '<div class="pl-key">' + ['travel', 'food', 'drink', 'chill', 'act', 'buf'].map(function (k) { return '<span class="k-' + k + '"><i></i>' + LAB[k] + '</span>'; }).join('') + '</div>';
+  }
+  function dayOf(date) { return P.days.filter(function (d) { return d.date === date; })[0]; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.pl-b'), l = e.target.closest('[data-late]');
+    if (b) {
+      var sec = b.closest('[data-date]'), day = dayOf(sec.dataset.date);
+      var blk = shifted(day).list.filter(function (x) { return x.id === b.dataset.b; })[0];
+      if (blk) open(day, blk);
+    } else if (l) {
+      var s2 = l.closest('[data-date]'), d2 = s2.dataset.date, cur = late(d2), n = +l.dataset.late;
+      var nowm = nowFor(d2);
+      S.set('nt-lt-' + key(d2), n ? (cur.by + n) + '@' + (cur.by ? cur.from : nowm != null ? nowm : 0) : '', n ? 'late' : 'reset');
+      K.toast(n ? 'Plan pushed back ' + (cur.by + n) + ' min, buffers used first' : 'Back on the original times');
+      paint();
+    }
+  });
+
+  var mode = K.ls('td26.plmode') || 'gantt';
+  function paint() {
+    $$('section.day[data-date]').forEach(function (sec) {
+      var day = dayOf(sec.dataset.date);
+      if (!day) return;
+      var body = $('.body', sec), g = $('.pl-host', sec);
+      if (!g) {
+        var bar = document.createElement('div');
+        bar.className = 'pl-mode';
+        bar.innerHTML = '<button type="button" data-mode="gantt">Timeline</button><button type="button" data-mode="list">List</button>';
+        g = document.createElement('div');
+        g.className = 'pl-host';
+        body.parentNode.insertBefore(bar, body);
+        body.parentNode.insertBefore(g, body);
+      }
+      gantt(day, g);
+      g.hidden = mode !== 'gantt';
+      body.hidden = mode === 'gantt';
+      $$('[data-mode]', sec).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.mode === mode ? 'true' : 'false'); });
+    });
+    today();
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-mode]');
+    if (!m) return;
+    mode = m.dataset.mode;
+    K.ls('td26.plmode', mode);
+    paint();
+  });
+
+  function today() {
+    var host = $('#nnt');
+    if (!host) return;
+    var n = K.bkk(), day = dayOf(n.date);
+    if (!day) {
+      var first = P.days[0];
+      host.innerHTML = n.date < first.date ? '<div class="pl-nn"><div class="pl-c k-act"><small>First up</small><b>' + esc(first.label) + ' · ' + hm(first.b[0].s) + '</b><span>' + esc(first.b[0].t) + '</span></div></div>' : '';
+      return;
+    }
+    var list = shifted(day).list.filter(function (b) { return b.k !== 'buf' && b.k !== 'free'; });
+    var cur = list.filter(function (b) { return b.s <= n.mins && n.mins < b.e; })[0];
+    var up = list.filter(function (b) { return b.s > n.mins; }).slice(0, cur ? 2 : 3);
+    var cards = (cur ? [['Now', cur]] : []).concat(up.map(function (b, i) { return [i === 0 ? 'Next' : 'Then', b]; }));
+    if (!cards.length) { host.innerHTML = '<div class="pl-nn"><div class="pl-c k-sleep"><small>Done for today</small><b>Rest well</b><span>Tomorrow starts on the Days tab.</span></div></div>'; return; }
+    host.innerHTML = '<div class="pl-nn">' + cards.map(function (c) {
+      var b = c[1], gap = b.s - n.mins, hint = '';
+      if (c[0] !== 'Now') hint = gap < 60 ? 'in ' + gap + ' min' : 'at ' + hm(b.s);
+      if (c[0] !== 'Now' && b.k === 'travel') hint = 'Leave by ' + hm(b.s - (b.fix ? 15 : 5));
+      if (c[0] === 'Now') hint = 'until ' + hm(b.e);
+      return '<button type="button" class="pl-c k-' + b.k + '" data-nn="' + b.id + '"><small>' + c[0] + ' · ' + hint + '</small><b>' + ICO[b.k] + ' ' + esc(pickOf(b) || b.t) + '</b>' + (b.o ? '<span>' + (b.o.length + 1) + ' options</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('[data-nn]');
+    if (!c) return;
+    var day = dayOf(K.bkk().date), b = day && shifted(day).list.filter(function (x) { return x.id === c.dataset.nn; })[0];
+    if (b) open(day, b);
+  });
+  document.addEventListener('td-change', function (e) { if (/^nt-(op|lt)-/.test(e.detail && e.detail.id || '')) paint(); });
+  paint();
+  setInterval(paint, 60000);
+  window.TDplanFun = function () {
+    var day = dayOf(K.bkk().date) || P.days[0], n = K.bkk();
+    var b = shifted(day).list.filter(function (x) { return /^(food|drink|chill|act)$/.test(x.k) && (n.date < day.date || x.s > n.mins); })[0];
+    return b ? { day: day, b: b, label: hm(b.s), pick: pickOf(b) } : null;
+  };
+  window.TDplanOpen = function (want) {
+    var day = dayOf(K.bkk().date) || P.days[0], n = K.bkk();
+    var b = shifted(day).list.filter(function (x) { return want.indexOf(x.k) >= 0 && x.o && (n.date < day.date || x.e > n.mins); })[0];
+    if (b) open(day, b); else K.toast('Nothing like that left today. Pick anything on the Eat tab.');
+  };
+  window.TDconfetti = function () {
+    if (calm) return;
+    var c = document.createElement('div');
+    c.className = 'pl-conf';
+    for (var i = 0; i < 40; i++) c.innerHTML += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;animation-delay:' + (Math.random() * .4).toFixed(2) + 's;background:hsl(' + Math.floor(Math.random() * 360) + ' 85% 60%)"></i>';
+    document.body.appendChild(c);
+    setTimeout(function () { c.remove(); }, 2600);
+  };
+  (function fun() {
+    var host = $('#fun');
+    if (!host || TD.site !== 'her') return;
+    var SHOTS = ['the view from our window', 'your favourite food of the day', 'us in a mirror', 'something pink', 'a sign you can not read', 'your feet somewhere new', 'the sky right now', 'a stranger\u2019s smile (ask first)'];
+    function draw() {
+      var n = K.bkk(), h = Math.floor(n.mins / 60), i = +n.date.slice(8);
+      var hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      var w = P.words && P.words.length ? P.words[i % P.words.length] : null;
+      var f = window.TDplanFun && window.TDplanFun(), cd = '';
+      if (f) {
+        var mins = f.day.date === n.date ? f.b.s - n.mins : null;
+        cd = '<div class="fn-cd"><small>Next fun thing</small><b>' + esc(f.pick || f.b.t) + '</b><span>' + (mins != null ? (mins < 60 ? 'in ' + mins + ' min' : 'in ' + Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min') : f.day.label + ' at ' + f.label) + '</span></div>';
+      }
+      var done = Object.keys(S.st).filter(function (k) { return /^q-/.test(k) && S.get(k) === 1; }).length;
+      var recap = n.date >= '2026-12-11' ? '<div class="fn-rc"><b>Our trip</b><span>' + done + ' quests done · 7 days · Chinatown, the River Kwai, Erawan and Bangkok</span><a class="btn sm" href="' + TD.root + 'journal/">Read our memory jar</a></div>' : '';
+      host.innerHTML = '<div class="fn"><div class="fn-hi"><b>' + hi + ' \u2600\ufe0f</b><span>' + (n.date < '2026-12-05' ? Math.ceil((Date.parse('2026-12-05') - Date.parse(n.date)) / 864e5) + ' sleeps until Bangkok' : 'Have the best day') + '</span></div>' + cd +
+        (w ? '<button type="button" class="fn-w" data-show="' + esc(w.thai) + '" data-e="' + esc(w.en) + '"><small>Thai word of the day</small><b>' + esc(w.en) + '</b><span>' + esc(w.pron) + ' \u00b7 ' + esc(w.thai) + '</span></button>' : '') +
+        '<div class="fn-m"><small>How are you feeling?</small><div><button type="button" data-mood="food">\ud83d\ude0b Hungry</button><button type="button" data-mood="drink">\ud83e\udd64 Thirsty</button><button type="button" data-mood="chill">\ud83d\ude34 Tired</button><button type="button" data-mood="food,drink,chill">\u2728 Surprise me</button></div></div>' +
+        '<a class="fn-p" href="' + TD.root + 'photos/"><small>Today\u2019s photo</small><b>' + esc(SHOTS[i % SHOTS.length]) + '</b></a>' +
+        '<a class="fn-p" href="' + TD.root + 'journal/"><small>Memory jar</small><b>Drop in one line about today</b></a>' + recap + '</div>';
+    }
+    host.addEventListener('click', function (e) {
+      var m = e.target.closest('[data-mood]');
+      if (m && window.TDplanOpen) window.TDplanOpen(m.dataset.mood.split(','));
+    });
+    draw();
+    setInterval(draw, 60000);
+  })();
+})();

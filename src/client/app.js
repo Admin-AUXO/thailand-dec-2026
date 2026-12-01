@@ -423,7 +423,7 @@
           var v = rule[1](c) ? 1 : 0;
           if (S.get(b.dataset.bd) !== v) {
             S.set(b.dataset.bd, v, v ? 'unlock' : 'lock');
-            if (v && ready) toast('Badge unlocked: ' + b.dataset.t);
+            if (v && ready) { toast('Badge unlocked: ' + b.dataset.t); if (window.TDconfetti) window.TDconfetti(); }
           }
         }
         var on = !!S.get(b.dataset.bd);

@@ -3,9 +3,10 @@ import App from '../../layouts/App.astro';
 import Blocks from '../../components/Blocks.astro';
 import Photos from '../../components/Photos.astro';
 import { days, labels } from '../../lib/her';
+import { herPlan } from '../../lib/plans';
 const names = { verm: 'Chinatown', teal: 'Kanchanaburi town', green: '3199 ride + Erawan', blue: 'Lat Krabang' } as Record<string, string>;
 ---
-<App site="her" title="Days" tab="days" leg={days[0].leg} page="days">
+<App site="her" title="Days" tab="days" leg={days[0].leg} page="days" plan={herPlan}>
   <nav class="daynav" aria-label="Days">
     {days.map((d: any) => <a href={`#${d.id.replace(' ', '')}`} class={`l-${d.leg}`}><i></i>{d.label}</a>)}
   </nav>

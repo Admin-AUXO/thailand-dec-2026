@@ -8,12 +8,13 @@ import live from '../client/live.js?raw';
 import keepsake from '../client/keepsake.js?raw';
 import { createHash } from 'node:crypto';
 import tracker from '../client/tracker.js?raw';
+import planjs from '../client/plan.js?raw';
 import icss from '../styles/icons.css?raw';
 import { SOFT, HOME, UI } from '../lib/soft';
 import { SITES, ICONS } from '../lib/site';
 import { autolink } from '../lib/links';
-interface Props { site: 'her' | 'trip'; title: string; tab?: string; leg?: string; sub?: string; page?: string; data?: unknown }
-const { site, title, tab = '', leg = 'verm', sub = '', page = '', data } = Astro.props;
+interface Props { site: 'her' | 'trip'; title: string; tab?: string; leg?: string; sub?: string; page?: string; data?: unknown; plan?: unknown }
+const { site, title, tab = '', leg = 'verm', sub = '', page = '', data, plan } = Astro.props;
 const S = SITES[site];
 const slot = await Astro.slots.render('default');
 const body = page === 'places' ? slot : autolink(slot);
@@ -50,6 +51,9 @@ const cfg = {
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content={S.short}>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap">
 <link rel="manifest" href={`${root}manifest.webmanifest`}>
 <link rel="apple-touch-icon" href={`${root}icon-180.png`}>
 <link rel="icon" type="image/png" sizes="192x192" href={`${root}icon-192.png`}>
@@ -79,6 +83,8 @@ const cfg = {
 <script is:inline set:html={`window.TD=${JSON.stringify(cfg)};`}></script>
 {site === 'her' ? <div class="ov" id="letter" role="dialog" aria-modal="true" aria-labelledby="letter-h" hidden><div class="sheet paper"><h2 id="letter-h">For you</h2><p id="letter-t"></p><i id="letter-d"></i><button class="btn fill" id="letter-x">Close</button></div></div> : null}
 <script is:inline set:html={js.replace('/*KEEPSAKE*/', () => live + keepsake + (site === 'her' ? carejs.replace(/\/\*TRIP\*\/[\s\S]*?\/\*END\*\//g, '') : carejs))}></script>
+{plan !== undefined ? <script type="application/json" id="plan-data" set:html={JSON.stringify(plan).replaceAll("<", String.fromCharCode(92) + "u003c")}></script> : null}
+{plan !== undefined ? <script is:inline set:html={planjs}></script> : null}
 {page === 'spend' || page === 'notes' ? <script is:inline set:html={tracker}></script> : null}
 </div></body>
 </html>

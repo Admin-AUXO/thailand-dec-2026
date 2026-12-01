@@ -6,3 +6,4 @@ data
 .staticrypt.json
 .env
 *.log
+.claude/
