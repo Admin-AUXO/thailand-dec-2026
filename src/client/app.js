@@ -577,7 +577,7 @@
     else if (now.date < first) {
       idx = 0;
       var n = Math.ceil((Date.parse(first) - Date.parse(now.date)) / 864e5);
-      msg = n + (n === 1 ? ' day' : ' days') + ' to go. Showing the first day.';
+      msg = 'Before the trip. Showing the first day.';
     } else if (now.date > last) {
       idx = days.length - 1;
       msg = 'The trip is over. Showing the last day.';

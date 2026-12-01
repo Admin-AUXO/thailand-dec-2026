@@ -1,5 +1,6 @@
 ---
 import App from '../../layouts/App.astro';
+import PlaceCard from '../../components/PlaceCard.astro';
 import { her } from '../../lib/data';
 const groups: Record<string, any[]> = {};
 her.places.forEach((p: any) => (groups[p.base] ||= []).push(p));
@@ -10,10 +11,7 @@ her.places.forEach((p: any) => (groups[p.base] ||= []).push(p));
       <summary>{base}</summary>
       <div class="in">
         {list.map((p: any) => (
-          <div class="tl" style="grid-template-columns:1fr auto">
-            <div><div class="what">{p.name}</div>{p.note ? <div class="note">{p.note}</div> : null}</div>
-            <a class="btn sm" href={p.url} target="_blank" rel="noopener">Maps</a>
-          </div>
+          <PlaceCard name={p.name} note={p.note} url={p.url} />
         ))}
       </div>
     </details>

@@ -30,10 +30,10 @@ export const bases: Base[] = (() => {
       const b = /^- (.*)$/.exec(line);
       if (!b || PRIVATE.test(b[1])) continue;
       const link = MAP.exec(b[1]);
-      const text = b[1].replace(MAP, '').replace(/\s*Ratings? not found(?: \(check\))?\.?/gi, '').replace(/\s*Hours(?: and closed days)? not confirmed \(check\)\.?/gi, '').replace(/\s*\(check\)/g, '').replace(/\s{2,}/g, ' ');
+      const text = b[1].replace(MAP, '').replace(/\s*Ratings? not found(?: \(check\))?\.?/gi, '').replace(/\s*Hours(?: and closed days)? not confirmed \(check\)\.?/gi, '').replace(/\s*\(check\)/g, '').replace(/\s*Hours(?: and closed days)? not confirmed\.?/gi, '').replace(/\bG[\s\u00a0\u2060]+(?:about[\s\u00a0\u2060]+)?(\d\.\d)(?:[\s\u00a0\u2060]+to[\s\u00a0\u2060]+(\d\.\d))?[\s\u00a0\u2060]+\(([\d,]+)[\s\u00a0\u2060]+reviews\)/g, (_m: string, a: string, b: string, c: string) => '★' + a + (b ? '–' + b : '') + ' (' + c + ')').replace(/^\s*([a-z])/, (m: string) => m.toUpperCase()).replace(/\s{2,}/g, ' ');
       const html = mdi(text);
       const nm = /^<strong>(.*?)<\/strong>[\s,.:;]*/.exec(html);
-      places.push({ k: kindOf(head, text), name: nm ? nm[1] : '', rest: nm ? html.slice(nm[0].length) : html, url: link ? link[1] : '' });
+      places.push({ k: kindOf(head, text), name: nm ? nm[1] : '', rest: (nm ? html.slice(nm[0].length) : html).replace(/^([a-z])/, (m: string) => m.toUpperCase()), url: link ? link[1] : '' });
     }
     out.push({ n: +m[1], title: m[2], when: m[3] || '', places });
   }

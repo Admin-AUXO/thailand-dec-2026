@@ -178,7 +178,7 @@
     var all = P.days.map(stats), tot = 0, buf = 0, nn = 0, op = 0, meals = 0;
     all.forEach(function (x, i) { tot += x.tot; buf += x.mix.buf || 0; nn += x.n; op += x.opts; meals += P.days[i].b.filter(function (b) { return b.k === 'food'; }).length; });
     var di = P.days.findIndex(function (d) { return d.date === n.date; });
-    var phase = di >= 0 ? 'Day ' + (di + 1) + ' of ' + P.days.length : n.date < P.days[0].date ? Math.ceil((Date.parse(P.days[0].date) - Date.parse(n.date)) / 864e5) + ' days to go' : 'Trip complete';
+    var phase = di >= 0 ? 'Day ' + (di + 1) + ' of ' + P.days.length : n.date < P.days[0].date ? 'Before the trip' : 'Trip complete';
     var fig = [[nn, 'planned stops'], [Math.round(tot / 60 / P.days.length * 10) / 10 + ' h', 'active per day'], [Math.round(buf / Math.max(1, tot) * 100) + '%', 'slack built in'], [km + ' km', 'on the ground'], [meals, 'meals planned'], [op, 'blocks with options']];
     var q = P.quotes && P.quotes.length ? P.quotes[(+n.date.slice(8) + +n.date.slice(5, 7)) % P.quotes.length] : null;
     host.innerHTML = (q ? '<figure class="pl-qt"><blockquote>' + esc(q[0]) + '</blockquote><figcaption>' + esc(q[1]) + '</figcaption></figure>' : '') + '<section class="pl-num"><header><small>Trip in numbers</small><b>' + phase + '</b></header><div class="pl-fig">' + fig.map(function (f) { return '<div><b>' + f[0] + '</b><small>' + f[1] + '</small></div>'; }).join('') + '</div>' + '<h4 class="pl-rth">Route</h4>' + route + '<p class="pl-dry">A trip with room to breathe.</p></section>';

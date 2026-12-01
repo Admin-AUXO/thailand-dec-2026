@@ -1,0 +1,29 @@
+---
+import { thumb } from '../lib/data';
+import { pickSpot } from '../lib/spots';
+import { PLACEINFO_A } from '../lib/placeinfo-a';
+import { PLACEINFO_B } from '../lib/placeinfo-b';
+import { PLACEWHY } from '../lib/placeinfo-why';
+interface Props { name: string; day?: string; note?: string; url?: string }
+const { name, day = '', note = '', url = '' } = Astro.props;
+const s = pickSpot(name, (k) => !!thumb(k));
+const POOL: [RegExp, string[]][] = [[/coffee|café|cafe|bakery|croissant/i, ['x-chayen', 'f-drink-oliang', 'thai-tea']], [/dessert|mango|sweet/i, ['f-food-mango', 'x-mango', 'x-krok', 'coconut-jelly']], [/noodle|food|breakfast|dinner|lunch|stall|restaurant|congee|jok|kitchen|eat/i, ['street-food-stall', 'f-food-padthai', 'x-krapao', 'x-jok', 'f-food-somtam', 'f-food-oyster', 'w-food-1', 'pad-thai']], [/market/i, ['night-market', 'w-yaowarat-2', 'chinatown-night', 's-chatuchak']], [/bar|rooftop|drink|pub|beer|jazz/i, ['rooftop', 'f-drink-beer', 'w-kwainight-1', 's-thong-lo']], [/temple|wat/i, ['wat-pho', 'wat-arun']], [/7-eleven/i, ['x-711', 'seven-eleven']], [/pharmac/i, ['x-pharmacy']]];
+const info: { hours?: string; price?: string; get?: string; how?: string } = PLACEINFO_A[name] || PLACEINFO_B[name] || {};
+const rows = ([['Hours', info.hours], ['Price', info.price], ['Get', info.get], ['How', info.how]] as [string, string | undefined][]).filter((r) => r[1]);
+const h = [...name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const pool = POOL.find(([r]) => r.test(name + ' ' + note))?.[1].filter((k) => thumb(k)) || [];
+const pic = (s && s.p && !(s.p === 'street-food-stall' || s.p === 'rooftop') ? s.p : '') || (pool.length ? pool[h % pool.length] : s && s.p) || '';
+---
+<article class={pic ? "pc" : "pc pc-n"}>
+  {pic ? <img src={thumb(pic)} alt="" loading="lazy" decoding="async" /> : null}
+  <div class="pc-b">
+    <div class="plc-t"><b>{name}</b>{url ? <a class="pc-m" href={url} target="_blank" rel="noopener" aria-label={`Open ${name} in Maps`}></a> : null}</div>
+    {day || note ? <p>{day ? <span class="pc-d">{day}</span> : null}{day && note ? ' · ' : ''}{note}</p> : null}
+  </div>
+  {PLACEWHY[name] ? <p class="pc-w">{PLACEWHY[name]}</p> : null}
+  {rows.length ? <dl class="pc-i">{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl> : null}
+  {(s && s.sp) || (s && s.tp && !/^(Cash for stalls|Alcohol sales)/.test(s.tp)) ? <div class="pc-ex">
+    {s && s.sp ? <p class="pc-x"><small>Spot it</small>{s.sp}</p> : null}
+    {s && s.tp && !/^(Cash for stalls|Alcohol sales)/.test(s.tp) ? <p class="pc-x"><small>Tip</small>{s.tp}</p> : null}
+  </div> : null}
+</article>
