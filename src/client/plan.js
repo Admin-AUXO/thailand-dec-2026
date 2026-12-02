@@ -163,8 +163,8 @@
     nav.parentNode.insertBefore(el, nav);
     el.addEventListener('click', function (e) { var b = e.target.closest('[data-jump]'); if (b) { var a = $$('a', nav)[+b.dataset.jump]; if (a) a.click(); } });
   })();
-  var STOPS = TD.site === 'her' ? [['Heathrow', '4', 0, ''], ['BKK', '5', 9540, 'flight ~11 h 30', 1], ['Chinatown', '5', 30, '45 min car'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Lat Krabang', '9\u201310', 220, '3 h 30 bus + car'], ['BKK', '11', 12, '15 min'], ['Heathrow', '11', 9540, 'flight ~13 h', 1]]
-    : [['Chennai', '4', 0, ''], ['BKK', '4', 2230, 'TG360 3 h 25', 1], ['Ratchada', '4', 30, '40 min car'], ['Chinatown', '5', 9, '25 min'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Lat Krabang', '9\u201310', 220, '3 h 30'], ['Ramkhamhaeng', '11\u201316', 25, 'ARL'], ['BKK', '16', 20, 'ARL 30 min'], ['Chennai', '16', 2230, 'TG359 3 h 35', 1]];
+  var STOPS = TD.site === 'her' ? [['Heathrow', '4', 0, ''], ['BKK', '5', 9540, 'flight ~11 h 30', 1], ['Chinatown', '5', 30, '45 min car'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Srinakarin', '9\u201310', 165, '3 h 30 bus + car'], ['BKK', '11', 24, '30 min'], ['Heathrow', '11', 9540, 'flight ~13 h', 1]]
+    : [['Chennai', '4', 0, ''], ['BKK', '4', 2230, 'TG360 3 h 25', 1], ['Ratchada', '4', 30, '40 min car'], ['Chinatown', '5', 9, '25 min'], ['Kanchanaburi', '6', 130, '2 h 30 bus'], ['Erawan', '7\u20138', 57, '1 h 15 ride'], ['Srinakarin', '9\u201310', 165, '3 h 30'], ['Ramkhamhaeng', '11\u201316', 25, 'ARL'], ['BKK', '16', 20, 'ARL 30 min'], ['Chennai', '16', 2230, 'TG359 3 h 35', 1]];
   function stopIdx(date) { var d = +date.slice(8), r = -1; STOPS.forEach(function (x, i) { if (d >= +x[1].split(/\D/)[0] && !(i >= STOPS.length - 2 && d < (TD.site === 'her' ? 12 : 17) && i === STOPS.length - 1)) r = i; }); return r; }
   function extras() {
     var host = $('#trip-x');

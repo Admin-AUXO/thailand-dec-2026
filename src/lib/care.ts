@@ -68,7 +68,7 @@ export const CARE_DAYS: { day: string; focus: string; do: string[] }[] = [
     day: 'Fri 11 Dec',
     focus: 'Early flight home',
     do: [
-      'Grab at 04:15, booked the night before. Be ready ten minutes early.',
+      'Grab at 04:00, booked the night before. Be ready ten minutes early.',
       'Carry her bag, hand her water, hold the documents. No logistics questions at that hour.',
       'Her flight is long. Remind her to drink water and walk the aisle. Message her when she should have landed.'
     ]

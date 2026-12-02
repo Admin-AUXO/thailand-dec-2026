@@ -94,7 +94,7 @@ DAY_NOTES = {
     "Sun 6": ("The Golden Mount at 07:00 is cool and quiet, with the best view of the old city.", "Skip the climb: breakfast at On Lok Yun, then rest before the bus."),
     "Mon 7": ("The bridge at sunrise is misty and almost empty, and the Railway Centre tells the story of the line.", "Skip sunrise and the cave temple. Start with breakfast at Sittisang Café, then the Railway Centre."),
     "Tue 8": ("Erawan's seven tiers of turquoise pools are quietest before 09:00.", "Climb tiers 1–3 only (about 40 min), swim, and rest at the river."),
-    "Wed 9": ("A travel day with a pool and an easy dinner at the end of it.", "Skip the souvenir stop and eat at Varvana Cafe, a 10-minute Grab from the stay."),
+    "Wed 9": ("A travel day with a pool and an easy dinner at the end of it.", "Skip the souvenir stop and eat at Seacon Square, a 7-minute walk from the hotel."),
     "Thu 10": ("The one night the Train Night Market is open: vintage stalls, food and live music.", "Stay by the pool, book the Thai massage and skip the market."),
     "Fri 11": ("A short, simple morning, so the early start stays easy.", "Pack on Thursday night, so the 04:00 alarm is the only job."),
 }
@@ -381,7 +381,7 @@ def build_poses():
         else:
             cr = "Web photo, personal use only"
         add_img("pose-" + k, SRC / "_build-poses" / p, cr)
-    leg_of = {"Bangkok": "verm", "Kanchanaburi": "teal", "Erawan": "green", "Lat Krabang": "blue", "Solo": "plum"}
+    leg_of = {"Bangkok": "verm", "Kanchanaburi": "teal", "Erawan": "green", "Lat Krabang": "blue", "Srinakarin": "blue", "Solo": "plum"}
     cards = []
     for c in D.CARDS:
         cards.append({"n": c["n"], "leg": leg_of.get(c["leg"], "slate"), "day": c["day"], "when": c["when"], "stand": c["stand"], "phone": c["phone"],

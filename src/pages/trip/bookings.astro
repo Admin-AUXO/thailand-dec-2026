@@ -11,7 +11,7 @@ const legs = ['verm', 'verm', 'teal', 'green', 'blue', 'plum'];
   {trip.stays.map((s: any, i: number) => (
     <section class={`card l-${legs[i] || 'ink'}`}>
       <div class="k2">{s.date} · {s.times}</div>
-      <h3>{s.name} {/At Residence/.test(s.name) ? <span class="status todo">to book</span> : <span class="status ok">booked</span>}</h3>
+      <h3>{s.name} {/Mii Hotel/.test(s.name) ? <span class="status todo">to book</span> : <span class="status ok">booked</span>}</h3>
       <div class="note">{s.en}</div>
       <div class="addr"><div class="k2">Show the driver</div><div class="th">{s.th}</div></div>
       <div class="acts">

@@ -4,8 +4,8 @@ export const PRICES: { g: string; rows: Price[] }[] = [
     ['Grab, airport to Chinatown', '300–550', '+ about ฿75 tolls; ฿500–700 at 16:00–19:00. Pickup Level 1, Gates 4–7', true],
     ['Metered taxi, airport to city', '350–500', 'Meter + ฿50 airport fee + tolls', true],
     ['Grab, Chinatown to Sai Tai Mai', '250–400', 'Sunday morning, light traffic'],
-    ['Grab, Sai Tai Mai to Lat Krabang', '450–750', 'About 45 km; avoid 16:00–19:00'],
-    ['Grab, Lat Krabang to BKK at 04:15', '180–300', 'Flat night fares, tolls included'],
+    ['Grab, Sai Tai Mai to Mii Hotel', '350–550', 'About 35 km; avoid 16:00–19:00'],
+    ['Grab, Mii Hotel to BKK at 04:00', '250–400', 'About 24 km, 25–30 min, tolls included'],
     ['MRT ride', '17–44', 'Blue Line is not the ฿20 flat fare'],
     ['Airport Rail Link', '15–45', 'Makkasan to BKK about ฿35'],
     ['Tuk-tuk, short hop', '80–200', 'Agree first; walk away from "tours"']
@@ -40,10 +40,10 @@ export const BACKUPS: [string, string, string][] = [
   ['bike', 'No bike available', 'Try a second shop the evening before. Fall back to a 125cc scooter, or hire a driver to Erawan for about ฿1,200–1,800.'],
   ['falls', 'Erawan swimming closed or crowded', 'Arrive by 08:15 for quiet lower tiers. Otherwise Huay Mae Khamin falls or Sai Yok Noi.'],
   ['heat', 'Too hot at midday', 'Ride before 11:00 and after 16:00. Put the Railway Centre (air-conditioned) and JEATH at 11:00–13:00, then rest.'],
-  ['tummy', 'Upset stomach', 'Rest day: ORS, rice soup (jok), bottled water, no riding. Pharmacy for ORS and charcoal. Hospitals: Paolo Kanchanaburi; Samitivej Srinakarin near Lat Krabang.'],
+  ['tummy', 'Upset stomach', 'Rest day: ORS, rice soup (jok), bottled water, no riding. Pharmacy for ORS and charcoal. Hospitals: Paolo Kanchanaburi; Samitivej Srinakarin, 2 km from Mii Hotel.'],
   ['tired', 'Tired, want a half day', 'Bangkok: flower market and Golden Mount, then rest. Kanchanaburi: the bridge and a café only. Erawan: tiers 1–3 (about 40 min).'],
   ['market', 'Train Night Market rained off', 'Seacon Square next door for food courts, or a mall dinner. Jodd Fairs Ratchada, MRT Thailand Cultural Centre, if you want a market.'],
-  ['grab', 'The 04:15 Grab does not come', 'Book at 03:45 and ask the hotel to pre-book a car the night before (about ฿350–450). Else a taxi on the main road. The first train is too late.'],
+  ['grab', 'The 04:00 Grab does not come', 'Book at 03:30 and ask the hotel to pre-book a car the night before (about ฿350–450). Else a taxi on the main road. The first train is too late.'],
   ['delay', 'Flight delayed', 'Check the airline app the night before. Stay in the terminal, keep receipts, ask for meal vouchers if over 3 hours.']
 ];
 

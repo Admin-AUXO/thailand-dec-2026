@@ -5,7 +5,6 @@ const sky = { hours: 'Listings vary, 09:00-17:00 to 19:00; check at the gate', p
 const dam = { hours: 'Listed 06:00-18:00; sunset 17:52, arrive by 17:15', price: 'Free', get: 'Sunset over the reservoir', how: 'About 3 km north of the Erawan entrance' };
 const rail = { hours: 'Daily 09:00-16:00', price: '฿160 adult', get: 'Allow about 1 h; tea or coffee included upstairs', how: 'Opposite the War Cemetery, about 1 km from WesTory' };
 const zab = { hours: 'Daily 11:30-22:00; some listings say closed Thursday', price: 'Mains from about ฿60', get: 'Papaya salad, crispy morning glory, crab fried rice', how: 'About 1 km from WesTory' };
-const varv = { hours: 'Daily 11:00-24:00; kitchen 11:30-21:30', price: 'Mains from about ฿100', get: 'Pasta and salads in the garden; live music in the evening', how: 'On Lat Krabang Rd, inside Zebra Outlet' };
 const tnm = { hours: 'Thu-Sun about 17:00-24:00; best after 19:00', price: 'Free entry', get: 'Vintage stalls, street food and live music', how: 'MRT Yellow Line Suan Luang Rama IX, exit 1' };
 
 export const PLACEINFO_B: Record<string, { hours?: string; price?: string; get?: string; how?: string }> = {
@@ -29,13 +28,10 @@ export const PLACEINFO_B: Record<string, { hours?: string; price?: string; get?:
   'Stash BKK On Nut': { hours: 'Open 24 h', how: 'BTS On Nut exit 3, about 200 m' },
   'Suthat Pharmacy': { hours: 'To 21:30', how: 'Thetsaban Bamrung Rd, about 1 km from WesTory' },
   'Suvarnabhumi Airport': { hours: 'Open 24 h', price: 'Airport Rail Link ฿45 to Phaya Thai', how: 'Airport Rail Link, about 30 min, trains 05:30 to midnight' },
-  'The Paseo Lat Krabang': { hours: 'Daily 10:00-21:00; some listings say 22:00', get: 'Mall with an evening street-food market outside' },
   'The bridge': { price: 'Free', get: 'Walk the span at sunrise (06:35), quiet and misty; lit at night', how: 'About 3 km from WesTory, short Grab' },
   'Thailand-Burma Railway Centre': rail,
   'Train Night Market': tnm,
   'Train Night Market Srinakarin': tnm,
-  'Varvana Cafe': varv,
-  'Varvana Cafe & Bar': varv,
   'War Cemetery': { hours: 'Daily, daylight hours', price: 'Free', get: 'Quiet walk among the graves; pair with the Railway Centre', how: 'Opposite the Railway Centre, about 1 km from WesTory' },
   'Wat Saket Golden Mount': { hours: 'Daily 07:00-19:00, last entry 18:30', price: '฿100, cash', get: 'About 320 steps to the city view; cover shoulders and knees' },
   'Wat Tham Khao Pun': { hours: 'Listings differ, about 09:00-18:00; go before 17:00', price: '฿30 cave entry', get: 'Lit cave shrines; boat from the bridge is an option', how: 'About 6 km south of town, short ride' },
