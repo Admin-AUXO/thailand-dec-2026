@@ -9,8 +9,8 @@ export const CARE_DAYS: { day: string; focus: string; do: string[] }[] = [
     focus: 'Landing after a long flight',
     do: [
       'She lands about 17:00, which is about 10:00 in London. Her body wants a nap. Aim for bed around 21:30 to 22:30 local, no earlier.',
-      'Cold water, a small snack and her bag taken at arrivals. Shower and a short rest before any plan.',
-      'Chinatown only if she wants it. Eat early, keep it to one or two stalls, walk the main road, back in a Grab.',
+      'Clean clothes, fresh breath, no smoke on you. At arrivals: roses, cold water, coffee or tea if she wants it, her bag. Ask how the flight was, phone away. Shower and a short rest before any plan.',
+      'Let her pick dinner. Chinatown only if she wants it: one or two stalls, main road, back in a Grab.',
       'Dim lights and no screens in the hour before bed. Set the room cool.'
     ]
   },
@@ -41,7 +41,7 @@ export const CARE_DAYS: { day: string; focus: string; do: string[] }[] = [
       'Arrive at opening and swim before the crowds. Rent life jackets at the park (about ฿20, check) and wear them.',
       'Grip shoes or water sandals, not flip-flops. Steps and rocks are slippery. Go at her pace and take her side on the wet bits.',
       'Fish nibble your feet in the lower pools. It is harmless. Keep moving and they leave you alone.',
-      'Some pools may be closed to swimming (check at the gate). Her cardigan for the dam at sunset, it cools fast.'
+      'Some pools may be closed to swimming (check at the gate). Her cardigan for the dam. Leave by 18:00 and park before dark.'
     ]
   },
   {
@@ -68,8 +68,8 @@ export const CARE_DAYS: { day: string; focus: string; do: string[] }[] = [
     day: 'Fri 11 Dec',
     focus: 'Early flight home',
     do: [
-      'Grab at 04:00, booked the night before. Be ready ten minutes early.',
-      'Carry her bag, hand her water, hold the documents. No logistics questions at that hour.',
+      'Alarm 03:40, Grab at 04:00, booked the night before. Be ready ten minutes early.',
+      'Carry her bag, hand her water, hold the documents. Walk her to departures and stay until she is through.',
       'Her flight is long. Remind her to drink water and walk the aisle. Message her when she should have landed.'
     ]
   }
@@ -85,7 +85,7 @@ export const CARE_TOPICS: { h: string; icon: CareIcon; t: string[] }[] = [
       'Mornings: get outdoor light soon after she wakes. In the evening keep lights dim and screens low.',
       'On the first day, very early light can nudge the clock the wrong way. If she is awake at 04:00, rest rather than rush out.',
       'Melatonin is prescription-only in both the UK and Thailand. Only if she already has it from her doctor, at local bedtime, low dose. Her call (check).',
-      'Short naps under 30 minutes only. Coffee before noon.'
+      'Short naps under 30 minutes only. Coffee in the morning; a small one at arrival is fine if she asks.'
     ]
   },
   {
@@ -235,6 +235,7 @@ export const CARE_SOS: { label: string; value: string; note?: string }[] = [
 ];
 
 export const CARE_DONT: string[] = [
+  'Meet her smelling of smoke. Shower, change and use mints first.',
   'Over-plan. If she is tired, cut the plan, not the rest.',
   'Push on when she goes quiet or slows. Stop first, then ask.',
   'Ride fast, ride in the dark, or ride after a drink.',

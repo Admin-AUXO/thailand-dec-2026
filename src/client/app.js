@@ -189,8 +189,6 @@
         cur.ok = Date.now();
         ls(CK, JSON.stringify(cur));
         S.save();
-        var had = ls(P + 'letters') || '[]', got = JSON.stringify(a.letters || []);
-        if (TD.site === 'her' && had !== got) { ls(P + 'letters', got); document.dispatchEvent(new CustomEvent('td-letters')); }
         changed.forEach(fire);
         if (Object.keys(S.out.i).length && ids.length >= 400) again = true;
         return a;
@@ -666,7 +664,6 @@
       if (edge) h += '<section class="focus"><div class="fh"><h2>' + (now.date < first ? 'Focus now' : 'Trip over') + '</h2><span>' + clock() + ' Thai time</span></div><div class="fw">' + esc(msg.split('. ')[0]) + '</div>' + (now.date < first ? '<div class="note" id="pkleft"></div>' : '') + quickAdd() + '</section>' + window.TDK.careNow(now) + prep(now.date);
       h += '<div class="l-' + d.leg + '">' + (today || (edge) ? '' : head + quick);
       var extra = '';
-      if (today || edge) h = window.TDK.mail() + h;
       h += today ? focus(d) : d.rows[0] ? card(d.rows[0], 'Starts') : '';
       if (today || edge) h += extra + quick + head;
       if (d.stay) {
@@ -726,7 +723,6 @@
       toastT = setTimeout(function () { t.classList.remove('show', 'act'); }, 6000);
     }
     document.addEventListener('td-weather', function () { if (live && idx === exact || msg) render(); });
-    document.addEventListener('td-letters', render);
     document.addEventListener('td-her', function () { if (live && idx === exact || msg) render(); });
     document.addEventListener('td-change', function (e) { if (/^(dn|pr|lr|q|pk|nt-mood)-|^jr-(feel|wish|food)$/.test(e.detail.id)) render(); });
     var sx = 0, sy = 0;
@@ -823,7 +819,7 @@
     if (!host) return;
     var D = pageData() || { labels: {} };
     function say(e) {
-      var what = D.labels[e.id] || (e.id === 'jr-wish' ? 'Wish' : /^exs?-/.test(e.id) ? 'Expense' : /^jn-/.test(e.id) ? 'Note' : /^ln-/.test(e.id) ? 'Letter' : 'Change');
+      var what = D.labels[e.id] || (e.id === 'jr-wish' ? 'Wish' : /^exs?-/.test(e.id) ? 'Expense' : /^jn-/.test(e.id) ? 'Note' : 'Change');
       if (/^(jn|ln|exs?)-/.test(e.id)) {
         var o = null;
         try { o = JSON.parse(e.n || e.o); } catch (x) {}
@@ -915,7 +911,7 @@
         h += '<div class="sec"><h2>Latest changes</h2></div><div class="card flat">';
         last.forEach(function (e) {
           var tm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(e.t));
-          h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + esc(D.labels[e.id] || (/^lr-/.test(e.id) ? 'Opened a letter' : e.id)) + '</div><div class="dv">' + esc(e.dv) + '</div></div></div>';
+          h += '<div class="ev"><div class="tm">' + tm + '</div><div><div class="what">' + esc(D.labels[e.id] || e.id) + '</div><div class="dv">' + esc(e.dv) + '</div></div></div>';
         });
         h += '</div>';
       }

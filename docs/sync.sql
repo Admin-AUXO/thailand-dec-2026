@@ -60,8 +60,6 @@ begin
       (select v.* from public.events v where v.app = me.app and (p_esince is null or v.synced_at >= p_esince) order by v.synced_at desc limit 1000) e), '[]'::jsonb) else '[]'::jsonb end,
     'shared', case when p_want = 'spend' then coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'note', g.note))
       from public.progress g where g.app = me.other and g.id like 'exs-%' and g.note <> ''), '[]'::jsonb) else '[]'::jsonb end,
-    'letters', case when me.app = 'thailand-her' then coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'note', g.note))
-      from public.progress g where g.app = me.other and case when g.id like 'ln-%' and g.note like '{%' then (g.note::jsonb ->> 'u')::timestamptz <= t else false end), '[]'::jsonb) else '[]'::jsonb end,
     'her', case when me.app = 'thailand-trip' and p_want = 'her' then pg_catalog.jsonb_build_object(
       'rows', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id', g.id, 'done', g.done, 'note', g.note)) from public.progress g
         where g.app = me.other and (g.id ~ '^(q|bd|pk|lr)-' or g.id ~ '^(nt-day|nt-mood|jr)-')), '[]'::jsonb),

@@ -45,34 +45,11 @@
     }).join('') + '</nav>';
   };
 
-  function letters() { return []; return (S.others ? K.J('td26.letters', []) : []).map(function (r) { var o = parse(r.note); if (o) o.id = r.id; return o; }).filter(Boolean).sort(function (a, b) { return a.u < b.u ? 1 : -1; }); }
-  K.mail = function () {
-    if (TD.site !== 'her') return '';
-    var L = letters().filter(function (l) { return !S.get('lr-' + l.id); });
-    return L.length ? '<button class="mail" data-letter="' + esc(L[L.length - 1].id) + '"><span class="soft">' + K.svg('mail') + '</span><span><b>A letter for you</b><i>Tap to open</i></span></button>' : '';
-  };
-  function openLetter(id, from) {
-    var l = letters().filter(function (x) { return x.id === id; })[0];
-    if (!l) return;
-    var o = $('#letter');
-    $('#letter-t').textContent = l.x;
-    $('#letter-d').textContent = K.when(l.u);
-    K.petals(from, 22);
-    K.open(o);
-    S.set('lr-' + id, 1);
-  }
-  K.when = function (u) { return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(u)); };
-  document.addEventListener('click', function (ev) {
-    var b = ev.target.closest && ev.target.closest('[data-letter]');
-    if (b) openLetter(b.dataset.letter, b);
-    if (ev.target.closest && ev.target.closest('#letter-x')) K.close($('#letter'));
-  });
-
   function journal() {
     var root = $('#journal');
     if (!root || !J) return;
     function draw() {
-      var s = stat(J), list = letters();
+      var s = stat(J);
       $('#j-n').textContent = s.s;
       $('#j-bar').style.width = s.s / s.st * 100 + '%';
       J.days.forEach(function (d) {
@@ -84,7 +61,6 @@
         $('.jq', el).textContent = d.n + ' of ' + d.items.length + ' quests';
         $$('[data-mood]', el).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mood === d.mood ? 'true' : 'false'); });
       });
-      if ($('#j-letters')) $('#j-letters').innerHTML = list.length ? list.map(function (l) { return '<button class="lt" data-letter="' + esc(l.id) + '"><span class="soft">' + K.svg(S.get('lr-' + l.id) ? 'open' : 'mail') + '</span><span><b>' + esc(S.get('lr-' + l.id) ? l.x.slice(0, 60) : 'Sealed letter') + '</b><i>' + esc(K.when(l.u)) + '</i></span></button>'; }).join('') : '<p class="note">Letters appear here when they arrive.</p>';
     }
     root.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-mood]');
@@ -97,46 +73,5 @@
     draw();
   }
 
-  function write() {
-    var f = $('#l-form');
-    if (!f) return;
-    var t = $('#l-text'), d = $('#l-date'), h = $('#l-time'), ed = null;
-    function all() { return Object.keys(S.st).filter(function (i) { return i.indexOf('ln-') === 0 && S.st[i].v; }).map(function (i) { var o = parse(S.st[i].v); if (o) o.id = i; return o; }).filter(Boolean).sort(function (a, b) { return a.u < b.u ? -1 : 1; }); }
-    function reset() { ed = null; t.value = ''; d.value = '2026-12-05'; h.value = '17:00'; $('#l-save').textContent = 'Seal letter'; $('#l-cancel').hidden = true; $('#l-err').textContent = ''; }
-    function draw() {
-      var L = all(), now = new Date().toISOString();
-      $('#l-list').innerHTML = L.length ? L.map(function (l) { return '<article class="card lw"><div class="k2">' + (l.u <= now ? 'Delivered' : 'Opens') + ' ' + esc(K.when(l.u)) + '</div><p>' + esc(l.x) + '</p><div class="acts"><button class="btn sm" data-le="' + esc(l.id) + '">Edit</button><button class="btn sm ghost" data-ld="' + esc(l.id) + '">Delete</button></div></article>'; }).join('') : '<div class="empty">No letters yet.</div>';
-    }
-    f.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var x = t.value.trim().slice(0, 3000);
-      if (!x) { t.focus(); return; }
-      var u = new Date(d.value + 'T' + (h.value || '09:00') + ':00+07:00');
-      if (isNaN(u)) { $('#l-err').textContent = 'Choose a date and time.'; return; }
-      S.set(ed || 'ln-' + K.uid(), JSON.stringify({ x: x, u: u.toISOString() }));
-      reset();
-      draw();
-      K.toast('Sealed');
-    });
-    $('#l-cancel').onclick = reset;
-    $('#l-list').addEventListener('click', function (ev) {
-      var b = ev.target.closest('button');
-      if (!b) return;
-      if (b.dataset.ld) {
-        if (b.dataset.sure) S.set(b.dataset.ld, '');
-        else { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; setTimeout(function () { b.dataset.sure = ''; b.textContent = 'Delete'; }, 4000); return; }
-        draw();
-      }
-      if (b.dataset.le) {
-        var o = parse(S.get(b.dataset.le)), z = new Date(Date.parse(o.u) + 252e5).toISOString();
-        ed = b.dataset.le; t.value = o.x; d.value = z.slice(0, 10); h.value = z.slice(11, 16);
-        $('#l-save').textContent = 'Save letter'; $('#l-cancel').hidden = false; scrollTo({ top: 0, behavior: 'instant' }); t.focus();
-      }
-    });
-    document.addEventListener('td-change', draw);
-    reset();
-    draw();
-  }
   journal();
-  write();
 })();

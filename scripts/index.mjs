@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
-const NO_TOC = new Set(['days', 'quest', 'pack', 'phrases', 'more', 'history', 'her', 'spend', 'notes', 'journal', 'letters', 'tools', 'food', 'eat']);
+const NO_TOC = new Set(['days', 'quest', 'pack', 'phrases', 'more', 'history', 'her', 'spend', 'notes', 'journal', 'tools', 'food', 'eat']);
 const plain = (s) => s.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\u2011/g, '-').replace(/\u2060/g, '').replace(/\s+/g, ' ').trim();
 
 for (const site of ['her', 'trip']) {

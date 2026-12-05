@@ -114,7 +114,7 @@
     var p = K.hers(), o = p && K.orderCard(p, 'him'), hb = C.habits[(+now.date.slice(8) + Math.floor(now.mins / 240)) % C.habits.length];
     h += '<p class="tipf">' + esc(hb) + '</p>';
     if (now.mins >= 1080) h += '<div class="wi"><span>Ask her tonight</span><p>' + esc(F.ask[Math.max(0, Math.min(6, +now.date.slice(8) - 5))]) + '</p></div>';
-    h += '<div class="acts">' + (o ? '<button class="btn sm fill" data-show="' + esc(cardFor(p).th) + '" data-e="' + esc(cardFor(p).en) + '">Her order card</button>' : '') + '<a class="btn sm" href="' + TD.root + 'letters/">Write a letter</a></div></section>';
+    h += '<div class="acts">' + (o ? '<button class="btn sm fill" data-show="' + esc(cardFor(p).th) + '" data-e="' + esc(cardFor(p).en) + '">Her order card</button>' : '') + '</div></section>';
     return h;
   };
   /*END*/
